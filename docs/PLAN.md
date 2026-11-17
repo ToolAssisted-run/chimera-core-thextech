@@ -87,13 +87,40 @@ TheXTech's source at commit d963c731 (1.8-dev), not from its website.
 
 ## Measured (placeholder pack and the engine's test levels)
 
-See the gate's output in docs/BUILDING.md; at the commit that made this
-entry: native = sandbox for 700 steps of Slope test.lvl (picture, sound,
-lag, step count and memory), a state saved and loaded before every step =
-straight (20,259,980 state bytes), a state carried into a new host at steps
-120 and 400 = straight, the title menu answering the pad, Player 2's pad
-connecting, a poke of a player's position landing, nothing written on the
-disk.
+run-gate.sh, all tests passed (nice, -j 8, on a shared Ubuntu 24.04 machine):
+
+- equivalence: native = sandbox for 700 steps of Slope test.lvl with a route
+  of held directions, jumps and a run (picture, sound, length, lag, step
+  count, memory);
+- rerecord: a state saved and loaded before every step = straight (20,264,892
+  state bytes);
+- session: a state saved at step 120 and at step 400 and loaded into a new
+  host = straight;
+- turbo, input, pokes (a player's position written lands), startLevel, a
+  second player's pad connecting, the title menu answering the pad (Down
+  moves the cursor, Start changes the page; native = sandbox for 600 steps),
+  the refusals (no pack, not a zip, no graphics/ui), the clock, and no write
+  to the computer's disk under strace, in both builds.
+
+run-frontend.sh: the package through chimera-run (a project with the pack and
+the episodes in its slots; the last picture and memory are the native
+reference's after 400 steps, with a state around every step, from a state
+carried into another process, and replaying the movie chimera-run recorded;
+the zips named by SHA-1; a project with no pack refused) and through Chimera's
+window run headless (the project's memory after 400 steps is the reference's;
+game.list/get/set by name; the package's keybinds are the machine's), and
+Chimera's contract tests (test-packages): all pass. These ran against the
+owner's Chimera build on the test machine (an older checkout than the
+core-windows migration of 2026-11-17), read only.
+
+Seen to fail on purpose (a build with the break, then put back): the clock
+test (a time() of the C library's linked), input, the second player and the
+menu (the pad's buttons ignored), the disk test (a file written on the
+computer), pokes (the block not written back) and startLevel (the setting not
+passed): each of those went red, and so did the "teeth" test with input
+ignored. Not broken on purpose: the refusals, equivalence, rerecord, session
+and turbo tests (each compares two runs of the same code; they would need a
+host-dependent seam to fail, and the clock test is the one that guards it).
 
 ## What cannot be proved without a real asset pack
 
