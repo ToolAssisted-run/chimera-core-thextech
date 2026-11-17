@@ -17,9 +17,10 @@ section) are watchable and pokeable by name.
 TheXTech has no art, sound or music of its own: the game is the **asset pack**,
 and the episodes are what you play. A project gives the core, in its files:
 
-- **Asset pack** (one zip, required): the pack's folder, zipped - its
+- **Asset pack** (one file, required): the pack's folder, zipped - its
   `gameinfo.ini` and its `graphics/`, `sound/` and `music/` folders (they may
-  be inside one folder of the zip). Super Mario Bros. X's official pack uses
+  be inside one folder of the zip) - or the engine's own ISO form of a pack,
+  which the engine mounts itself (read in place from the project's file). Super Mario Bros. X's official pack uses
   Nintendo's and fans' work under a licence of its own, so it is not here and
   never will be: you supply it.
 - **Episodes** (any number of zips, optional): the episode folders (each with
@@ -37,8 +38,12 @@ compatibility (modern, classic, vanilla SMBX 1.3), random seed, and
 
 ## What is not there yet
 
-- **Sound.** The engine is built with no sound library, so the core is
-  silent. A project's movie is unaffected by it.
+- **Some music formats.** The engine's own mixer (SDL Mixer X) plays the
+  pack's sound effects and music, mixed into the core's audio, and what
+  it plays is part of the checks (native = sandbox). WAV, AIFF, VOC, Ogg
+  Vorbis, MP3, FLAC and QOA are built in. MIDI, SPC/GBS (game music
+  emulators), tracker music and Opus are not yet: a pack that uses them
+  plays no music for those files.
 - **The mouse, the keyboard's other keys and the engine's own gamepad
   screens.** The core gives the engine two pads (ten controls each); the
   title menu and every level answer them.

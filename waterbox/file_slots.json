@@ -1,5 +1,5 @@
 {
-  "_comment": "A TheXTech project brings the game as an asset pack (a zip of the pack's folder: gameinfo.ini, graphics/, sound/, music/...) and the episodes to play (zips whose folders are episodes or levels). The engine reads them as its own folders; what it writes stays in the machine.",
+  "_comment": "A TheXTech project brings the game as an asset pack (a zip of the pack's folder - gameinfo.ini, graphics/, sound/, music/ - or the engine's own ISO form of a pack) and the episodes to play (zips whose folders are episodes or levels). The engine reads them as its own folders; what it writes stays in the machine.",
   "slots": [
     {
       "id": "pack",
@@ -7,7 +7,8 @@
       "min": 1,
       "max": 1,
       "formats": [
-        "zip"
+        "zip",
+        "iso"
       ],
       "help": "slot.pack.help"
     },

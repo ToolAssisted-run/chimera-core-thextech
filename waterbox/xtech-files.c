@@ -60,6 +60,8 @@ int __real_open(const char *path, int flags, ...);
 
 #define PACK_ROOT "/xt/pack"
 #define USER_ROOT "/xt/user"
+#define ISO_PATH "/xt/iso/pack.iso"
+static int g_pack_iso;   /* the pack is an ISO image the engine mounts itself */
 
 /* ------------------------------------------------------------ settings */
 
@@ -88,6 +90,7 @@ struct zfile
 	int zip;             /* which zip */
 	mz_uint entry;       /* its index in that zip */
 	size_t size;
+	const uint8_t *raw;  /* a file given whole (an ISO pack), read in place from sealed memory; else NULL */
 };
 
 /* a file or folder the engine made: in the heap */
@@ -223,7 +226,7 @@ static struct ufile *add_ufile(const char *norm, int dir)
 /* does the folder exist: the roots do; any file's folders; any folder made */
 static int path_is_dir(const char *norm)
 {
-	if (!strcmp(norm, "/") || !strcmp(norm, "/xt") || !strcmp(norm, PACK_ROOT) || !strcmp(norm, USER_ROOT))
+	if (!strcmp(norm, "/") || !strcmp(norm, "/xt") || !strcmp(norm, PACK_ROOT) || !strcmp(norm, USER_ROOT) || !strcmp(norm, "/xt/iso"))
 		return 1;
 	size_t len = strlen(norm);
 	for (size_t i = 0; i < g_ufile_count; i++)
@@ -262,6 +265,7 @@ struct cookie
 
 static const uint8_t *cookie_bytes(struct cookie *c, size_t *size)
 {
+	if (c->z && c->z->raw) { *size = c->z->size; return c->z->raw; }
 	if (c->z) { *size = c->rsize; return c->rbuf; }
 	struct ufile *u = find_ufile(c->upath);
 	if (!u) { *size = 0; return NULL; }
@@ -388,6 +392,10 @@ static FILE *open_stream(const char *path, const char *mode, int use64)
 	{
 		c->upath = strdup(norm);
 	}
+	else if (z && z->raw)
+	{
+		c->z = z;   /* read in place: an ISO pack is not copied */
+	}
 	else if (z)
 	{
 		c->z = z;
@@ -450,6 +458,9 @@ int __wrap_open64(const char *path, int flags, ...)
 	return -1;
 }
 
+/* the engine's -c argument: the pack's folder, or the ISO form's archive */
+const char *xtech_pack_arg(void) { return g_pack_iso ? "@" ISO_PATH ":/" : PACK_ROOT; }
+
 /* ----------------------------------------------------------- folders */
 
 struct dir_entry
@@ -509,6 +520,7 @@ DIR *__wrap_opendir(const char *path)
 	if (!strcmp(norm, "/xt"))
 	{
 		vdir_add(d, "pack", 4, 1);
+		vdir_add(d, "iso", 3, 1);
 		vdir_add(d, "user", 4, 1);
 	}
 	char key[1100];
@@ -717,6 +729,7 @@ static void zlist_add(struct zlist *l, const char *path, int zip, mz_uint entry,
 	l->v[l->count].zip = zip;
 	l->v[l->count].entry = entry;
 	l->v[l->count].size = size;
+	l->v[l->count].raw = NULL;
 	l->count++;
 }
 
@@ -776,6 +789,8 @@ static int zip_has_top(mz_zip_archive *z, const char *top)
 	return 0;
 }
 
+static int open_zip_data(const char *file, const uint8_t *data, size_t size, char *err, int errsize, mz_zip_archive **out);
+
 static int open_zip(const char *file, char *err, int errsize, mz_zip_archive **out)
 {
 	uint8_t *data;
@@ -786,6 +801,11 @@ static int open_zip(const char *file, char *err, int errsize, mz_zip_archive **o
 		snprintf(err, (size_t)errsize, "error.zip_could_not_be_read" TEXT_ARG "%s", file);
 		return 0;
 	}
+	return open_zip_data(file, data, size, err, errsize, out);
+}
+
+static int open_zip_data(const char *file, const uint8_t *data, size_t size, char *err, int errsize, mz_zip_archive **out)
+{
 	if (g_zip_count >= MAX_ZIPS)
 	{
 		snprintf(err, (size_t)errsize, "error.too_many_zips" TEXT_ARG "%d", MAX_ZIPS);
@@ -841,28 +861,47 @@ int xtech_files_load(const struct xtech_settings *s, char *err, int errsize)
 		snprintf(err, (size_t)errsize, "error.no_asset_pack");
 		return 0;
 	}
-	mz_zip_archive *pz;
-	int pack_zip = g_zip_count;
-	if (!open_zip(name, err, errsize, &pz)) return 0;
-	if (pack_root_in_zip(pz, root, sizeof root) != 0)
+	/* a zip of the pack's folder, or the engine's own ISO form of a pack (an
+	 * ISO 9660 image, which the engine mounts itself, with its _meta.ini) */
+	uint8_t *packdata;
+	size_t packsize;
+	if (read_whole(name, &packdata, &packsize) != 0)
 	{
-		snprintf(err, (size_t)errsize, "error.pack_has_no_graphics" TEXT_ARG "%s", name);
+		snprintf(err, (size_t)errsize, "error.zip_could_not_be_read" TEXT_ARG "%s", name);
 		return 0;
 	}
-	size_t rl = strlen(root);
-	char entry[1100];
-	for (mz_uint i = 0; i < mz_zip_reader_get_num_files(pz); i++)
+	if (packsize > 0x8006 && !memcmp(packdata + 0x8001, "CD001", 5))
 	{
-		if (mz_zip_reader_is_file_a_directory(pz, i)) continue;
-		if (mz_zip_reader_get_filename(pz, i, entry, sizeof entry) == 0) continue;
-		if (!zip_entry_path(entry, path, sizeof path)) continue;
-		if (strncmp(path, root, rl) != 0 || (rl && path[rl] != '/')) continue;
-		char virt[1200];
-		snprintf(virt, sizeof virt, PACK_ROOT "%s", path + rl);
-		mz_zip_archive_file_stat st;
-		if (!mz_zip_reader_file_stat(pz, i, &st)) continue;
-		zlist_add(&list, virt, pack_zip, i, (size_t)st.m_uncomp_size);
+		g_pack_iso = 1;
+		zlist_add(&list, ISO_PATH, -1, 0, packsize);
+		list.v[list.count - 1].raw = packdata;
 	}
+	else
+	{
+		mz_zip_archive *pz;
+		int pack_zip = g_zip_count;
+		if (!open_zip_data(name, packdata, packsize, err, errsize, &pz)) return 0;
+		if (pack_root_in_zip(pz, root, sizeof root) != 0)
+		{
+			snprintf(err, (size_t)errsize, "error.pack_has_no_graphics" TEXT_ARG "%s", name);
+			return 0;
+		}
+		size_t rl = strlen(root);
+		char entry[1100];
+		for (mz_uint i = 0; i < mz_zip_reader_get_num_files(pz); i++)
+		{
+			if (mz_zip_reader_is_file_a_directory(pz, i)) continue;
+			if (mz_zip_reader_get_filename(pz, i, entry, sizeof entry) == 0) continue;
+			if (!zip_entry_path(entry, path, sizeof path)) continue;
+			if (strncmp(path, root, rl) != 0 || (rl && path[rl] != '/')) continue;
+			char virt[1200];
+			snprintf(virt, sizeof virt, PACK_ROOT "%s", path + rl);
+			mz_zip_archive_file_stat st;
+			if (!mz_zip_reader_file_stat(pz, i, &st)) continue;
+			zlist_add(&list, virt, pack_zip, i, (size_t)st.m_uncomp_size);
+		}
+	}
+	char entry[1100];
 
 	/* the episodes: any number of zips */
 	for (int k = 0; wbx_slot_name("episodes", k, name, (int)sizeof name); k++)

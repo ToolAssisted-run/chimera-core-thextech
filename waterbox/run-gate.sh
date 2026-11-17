@@ -8,7 +8,7 @@
 # (extern/TheXTech/test, which are free). That proves the engine's path -
 # loading, the game's logic, saving, the state, the controls - and never
 # how the game looks or sounds: with no art, the picture is empty, and the
-# engine's sound is not in the machine yet. What needs a real asset pack
+# sound is a sine tone for every sound and tune. What needs a real asset pack
 # (-p <pack.zip>, never in the repository) runs only with one.
 #
 # Every test says what it compared. The tests:
@@ -24,6 +24,9 @@
 #   session      saved mid-route, a new host, loaded, finished = without
 #   turbo        the first part not drawn: the rest the same, and the first
 #                part's pictures really not drawn
+#   sound        the pack's music and the level's effects reach the audio (SDL
+#                Mixer X, mixed by the core); a pack with no lists is silent;
+#                the sound is part of the equivalence digest
 #   input        Right held moves Player 1; without it Player 1 stays
 #   pokes        Player 1's position written before a step is the game's
 #   settings     startLevel picks the level: another level plays another
@@ -146,6 +149,28 @@ if cmp -s "$work/turbo.d" "$work/n.d" && [ "$(value "$work/g.turbo" videoHash)" 
 	pass "turbo: pictures not converted - the sound, the steps and memory the same; the pictures' digest not"
 else
 	fail "turbo"; diff "$work/turbo.d" "$work/n.d" | head
+fi
+
+# sound: the engine's own mixer (SDL Mixer X) plays the pack's music and the
+# level's sound effects, mixed into the core's audio; a pack with no sound or
+# music lists plays nothing, and the audio digest says which
+"$native" "$work/g" --frames 400 $route --audio "$work/g.pcm" > "$work/g.snd" 2>/dev/null || true
+python3 -I -c "
+import zipfile, sys
+src = zipfile.ZipFile(sys.argv[1])
+with zipfile.ZipFile(sys.argv[2], 'w') as out:
+    for i in src.infolist():
+        if i.filename not in ('sounds.ini', 'music.ini'):
+            out.writestr(i, src.read(i.filename))
+" "$work/pack.zip" "$work/quiet.zip"
+mk quiet '{"startLevel": "Slope test.lvl"}' "$work/quiet.zip"
+"$native" "$work/quiet" --frames 400 $route --audio "$work/quiet.pcm" > "$work/quiet.n" 2>/dev/null || true
+loud="$(python3 -I -c "import sys; print(sum(1 for b in open(sys.argv[1], 'rb').read() if b))" "$work/g.pcm")"
+quiet="$(python3 -I -c "import sys; print(sum(1 for b in open(sys.argv[1], 'rb').read() if b))" "$work/quiet.pcm")"
+if [ "$loud" -gt 0 ] && [ "$quiet" = 0 ] && [ "$(value "$work/g.snd" audioHash)" != "$(value "$work/quiet.n" audioHash)" ]; then
+	pass "sound: the level plays its music and effects ($loud non-zero sample bytes in 400 steps; none with the pack's sound and music lists taken out); native = sandbox on the sound is the equivalence test's audio digest"
+else
+	fail "sound: $loud non-zero bytes with the lists, $quiet without"
 fi
 
 # Right held from step 100: Player 1's X moves; without, it stays

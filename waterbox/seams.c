@@ -15,7 +15,8 @@
  *     (PGE_NO_THREADING); what SDL itself would start runs where it was asked.
  *   - SDL_Init: everything a build without threads cannot give is left out;
  *     what is left is the video driver (dummy) and events.
- *   - the sound device: never opened. The core mixes the sound itself
+ *   - the sound device: never opened, and SDL's audio driver the dummy one
+ *     (nothing of the computer's); the core calls the mixer itself
  *     (xtech-driver.cpp).
  *   - the renderer: SDL's software one, whatever the engine asks for; and
  *     presenting: the driver reads the engine's own screen, so SDL drawing it
@@ -58,7 +59,7 @@ struct tm *__wrap_localtime(const time_t *t) { return gmtime(t); }
 
 int __real_SDL_Init(Uint32 flags);
 int __real_SDL_InitSubSystem(Uint32 flags);
-static const Uint32 k_unavailable = SDL_INIT_TIMER | SDL_INIT_AUDIO | SDL_INIT_JOYSTICK |
+static const Uint32 k_unavailable = SDL_INIT_TIMER | SDL_INIT_JOYSTICK |
 	SDL_INIT_HAPTIC | SDL_INIT_GAMECONTROLLER | SDL_INIT_SENSOR;
 
 int __wrap_SDL_Init(Uint32 flags)
@@ -66,31 +67,49 @@ int __wrap_SDL_Init(Uint32 flags)
 	/* the dummy video driver, over whatever the environment says, so a host's
 	 * SDL_VIDEODRIVER never reaches the native reference either */
 	SDL_SetHintWithPriority(SDL_HINT_VIDEODRIVER, "dummy", SDL_HINT_OVERRIDE);
+	SDL_SetHintWithPriority(SDL_HINT_AUDIODRIVER, "dummy", SDL_HINT_OVERRIDE);
 	return __real_SDL_Init(flags & ~k_unavailable);
 }
 
 int __wrap_SDL_InitSubSystem(Uint32 flags)
 {
 	if (flags & k_unavailable) return SDL_SetError("not in this machine");
+	SDL_SetHintWithPriority(SDL_HINT_AUDIODRIVER, "dummy", SDL_HINT_OVERRIDE);
 	return __real_SDL_InitSubSystem(flags);
 }
 
 /* ------------------------------------------------------------------ audio */
 
-/* the sound device is never opened: the engine's sound is the core's own
- * (xtech-driver.cpp) */
+/* The sound device is never opened: the mixer's callback is taken here, and
+ * the driver calls it itself, a step's worth of sound at a time
+ * (xtech-driver.cpp). The mixer is told it got what it asked for - 16 bits or
+ * float, stereo, at 44100 Hz; a format it asks for that the driver does not
+ * mix is refused. */
+void xtechdrv_audio_open(SDL_AudioCallback cb, void *user, int freq, int channels, int is_float, int samples);
 SDL_AudioDeviceID __wrap_SDL_OpenAudioDevice(const char *device, int iscapture, const SDL_AudioSpec *desired,
                                              SDL_AudioSpec *obtained, int allowed_changes)
 {
-	(void)device; (void)iscapture; (void)desired; (void)obtained; (void)allowed_changes;
-	SDL_SetError("the core's sound device is the core's own");
-	return 0;
+	(void)device; (void)allowed_changes;
+	if (iscapture || !desired || !desired->callback ||
+	    (desired->format != AUDIO_S16SYS && desired->format != AUDIO_F32SYS) ||
+	    desired->channels != 2 || desired->freq != XT_AUDIO_RATE)
+	{
+		SDL_SetError("the core's sound device is 44100 Hz, 16 bits or float, stereo");
+		return 0;
+	}
+	if (obtained)
+	{
+		*obtained = *desired;
+		obtained->silence = 0;
+		obtained->size = (Uint32)(desired->samples * desired->channels * SDL_AUDIO_BITSIZE(desired->format) / 8);
+	}
+	xtechdrv_audio_open(desired->callback, desired->userdata, desired->freq, desired->channels, desired->format == AUDIO_F32SYS, desired->samples);
+	return 1;
 }
 
 int __wrap_SDL_OpenAudio(SDL_AudioSpec *desired, SDL_AudioSpec *obtained)
 {
-	(void)desired; (void)obtained;
-	return -1;
+	return __wrap_SDL_OpenAudioDevice(NULL, 0, desired, obtained, 0) ? 0 : -1;
 }
 
 void __wrap_SDL_PauseAudioDevice(SDL_AudioDeviceID dev, int pause_on) { (void)dev; (void)pause_on; }

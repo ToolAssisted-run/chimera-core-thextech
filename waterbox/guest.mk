@@ -57,6 +57,11 @@ $(B)/sdl/%.o: $(SDL)/%.c $(INC_DIR)/SDL2/.stamp $(B)/flags | $(SR)/lib/libstdc++
 	@mkdir -p $(dir $@)
 	$(CC) $(SDL_CFLAGS) -c -o $@ $<
 
+# SDL's audio converters pick SSE2 or the scalar ones by asking the CPU, which
+# SDL_CPUINFO_DISABLED answers no to: the scalar ones are built in (the same in both
+# builds and on every CPU)
+$(B)/sdl/src/audio/SDL_audiotypecvt.o: SDL_CFLAGS += -U__SSE2__
+
 $(B)/xtc/%.o: $(XT)/%.c $(B)/flags | $(SR)/lib/libstdc++.a
 	@mkdir -p $(dir $@)
 	$(CC) $(LIB_CFLAGS) -c -o $@ $<

@@ -21,10 +21,10 @@ submodules.
     git submodule update --init extern/TheXTech extern/SDL
     git -C extern/TheXTech submodule update --init 3rdparty/PGE_File_Formats \
         3rdparty/FreeImageLite 3rdparty/IniProcessor 3rdparty/DirManager \
-        3rdparty/lz4 3rdparty/mbediso 3rdparty/FileMapper
+        3rdparty/lz4 3rdparty/mbediso 3rdparty/FileMapper 3rdparty/SDL-Mixer-X
 
-(The engine's other submodules - LuaJIT, SDL-Mixer-X, AudioCodecs, freetype
-and the rest - are not used by this build.) `waterbox/apply-patches.sh`
+(Also 3rdparty/SDL-Mixer-X, the sound library. The engine's other submodules -
+LuaJIT, AudioCodecs, freetype and the rest - are not used by this build.) `waterbox/apply-patches.sh`
 applies `patches/` to `extern/TheXTech` as the build starts; a tree that
 already has the series is left alone.
 

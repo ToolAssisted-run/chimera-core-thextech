@@ -48,6 +48,8 @@ enum XtechButton
 #define XT_STEP_DEN 10000
 #define XT_AUDIO_RATE 44100
 #define XT_AUDIO_MAX_SAMPLES 700
+/* the most frames the mixer may ask its device for at a time */
+#define XT_AUDIO_CHUNK_MAX 4096
 
 /* the project's settings, read by xtech-files.c */
 struct xtech_settings
@@ -93,6 +95,8 @@ const char *xtechdrv_game_properties(void);
 /* xtech-files.c: the project's files, as the game sees its disk */
 /* 0 on failure, with the reason in err */
 int xtech_files_load(const struct xtech_settings *s, char *err, int errsize);
+/* the engine's -c argument: the pack's folder (a zip's) or its ISO archive */
+const char *xtech_pack_arg(void);
 /* the files the game wrote, those that hold anything (Export Save Data) */
 int xtech_saves_count(void);
 const char *xtech_saves_name(int index);

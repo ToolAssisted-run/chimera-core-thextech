@@ -35,6 +35,25 @@ def png():
             chunk(b"IDAT", zlib.compress((b"\x00" + b"\x00\x00\x00\x00" * SIZE) * SIZE)) + chunk(b"IEND", b""))
 
 
+def wav(freq, seconds, volume=8000):
+    """A mono 44100 Hz 16-bit sine, the pack's stand-in for a sound or a tune."""
+    import math
+    n = int(44100 * seconds)
+    data = b"".join(struct.pack("<h", int(volume * math.sin(2 * math.pi * freq * i / 44100))) for i in range(n))
+    return (b"RIFF" + struct.pack("<I", 36 + len(data)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, 44100, 88200, 2, 16) +
+            b"data" + struct.pack("<I", len(data)) + data)
+
+
+def sound_files():
+    """The sounds and the music the engine's lists name: one tone each."""
+    sounds = "[sound-main]\ntotal=100\n" + "".join('[sound-%d]\nfile="tone.wav"\n' % i for i in range(1, 101))
+    music = "[music-main]\ntotal-level=30\ntotal-world=8\ntotal-special=5\nlevel-custom-music-id=24\nworld-custom-music-id=17\n"
+    for kind, count in (("level", 30), ("world", 8), ("special", 5)):
+        music += "".join('[%s-music-%d]\nfile="music.wav"\n' % (kind, i) for i in range(1, count + 1))
+    return {"sounds.ini": sounds.encode(), "music.ini": music.encode(),
+            "sound/tone.wav": wav(440, 0.3), "music/music.wav": wav(220, 2.0)}
+
+
 def main():
     run_native, out = sys.argv[1], sys.argv[2]
     work = sys.argv[3] if len(sys.argv) > 3 else tempfile.mkdtemp()
@@ -44,6 +63,7 @@ def main():
              # the pictures the engine reads to list an asset pack
              "graphics/ui/MenuGFX2.png": png(), "graphics/ui/icon/thextech_128.png": png(),
              "graphics/background2/background2-2.png": png()}
+    files.update(sound_files())
     if intro:
         with open(intro, "rb") as f:
             files["intro.lvl"] = f.read()

@@ -19,7 +19,9 @@
  *   - The picture is what the engine's SDL renderer draws into its window
  *     (as large as the engine's screen, 800x600 by default), with SDL's
  *     software renderer, read back after the step.
- *   - The sound: silent for now (the engine is built with no sound library).
+ *   - The sound is the engine's own mixer (SDL Mixer X), whose callback the
+ *     core calls once a step for that step's 687 or 688 frames of 44100 Hz
+ *     sound, in place of the sound device's thread.
  *
  * The engine is upstream's, built from source with the patches in patches/.
  */
@@ -65,6 +67,13 @@ struct Driver
 	uint32_t audio_acc;
 	int audio_frames;
 	int16_t audio[XT_AUDIO_MAX_SAMPLES * 2];
+	SDL_AudioCallback audio_cb;
+	void *audio_user;
+	int audio_float;
+	int audio_chunk;          /* frames the mixer is called for at a time: its buffer size */
+	float audio_mix[XT_AUDIO_CHUNK_MAX * 2];
+	int16_t audio_ring[(XT_AUDIO_CHUNK_MAX + XT_AUDIO_MAX_SAMPLES) * 2];
+	int audio_ring_frames;
 
 	uint32_t video[XT_VIDEO_MAX_WIDTH * XT_VIDEO_MAX_HEIGHT];
 	int video_w, video_h;
@@ -102,14 +111,13 @@ void build_argv(void)
 	};
 	add("thextech");
 	add("-c");
-	add("/xt/pack");
+	add(xtech_pack_arg());
 	add("-u");
 	add("/xt/user");
 	add("-r");
 	add("sw");
 	add("-x");
 	add("--no-frameskip");
-	add("-s");
 	add("-p");
 	if (g.settings.verbose) add("--verbose");
 	if (g.settings.language[0])
@@ -169,6 +177,17 @@ extern "C" uint64_t xtechdrv_clock_us(void)
 /* the engine's microsecond counter (lib/sdl_proxy), in place of the one that
  * reads the host's clock */
 uint64_t SDL_GetMicroTicks() { return xtechdrv_clock_us(); }
+
+/* the mixer's callback (seams.c) */
+extern "C" void xtechdrv_audio_open(SDL_AudioCallback cb, void *user, int freq, int channels, int is_float, int samples)
+{
+	(void)freq;
+	(void)channels;
+	g.audio_chunk = samples > 0 && samples <= XT_AUDIO_CHUNK_MAX ? samples : 512;
+	g.audio_float = is_float;
+	g.audio_cb = cb;
+	g.audio_user = user;
+}
 
 extern "C" long xtechdrv_random_seed(void) { return g.settings.random_seed; }
 
@@ -247,6 +266,34 @@ void xtechdrv_frame(int render)
 	int n = (int)(g.audio_acc / XT_STEP_NUM);
 	g.audio_acc %= XT_STEP_NUM;
 	memset(g.audio, 0, sizeof g.audio);
+	/* The mixer is called for whole buffers (what it asked its device for,
+	 * 512 frames by default), as a sound device would call it; a step takes
+	 * its share from what has been mixed and not yet taken. */
+	if (g.audio_cb && n > 0 && n <= XT_AUDIO_MAX_SAMPLES)
+	{
+		while (g.audio_ring_frames < n)
+		{
+			int16_t *at = g.audio_ring + g.audio_ring_frames * 2;
+			if (!g.audio_float)
+				g.audio_cb(g.audio_user, (Uint8 *)at, g.audio_chunk * 4);
+			else
+			{
+				/* the engine mixes in floats: made 16-bit here */
+				g.audio_cb(g.audio_user, (Uint8 *)g.audio_mix, g.audio_chunk * 8);
+				for (int i = 0; i < g.audio_chunk * 2; i++)
+				{
+					float v = g.audio_mix[i] * 32767.0f;
+					if (v > 32767.0f) v = 32767.0f;
+					if (v < -32768.0f) v = -32768.0f;
+					at[i] = (int16_t)v;
+				}
+			}
+			g.audio_ring_frames += g.audio_chunk;
+		}
+		memcpy(g.audio, g.audio_ring, (size_t)n * 4);
+		g.audio_ring_frames -= n;
+		memmove(g.audio_ring, g.audio_ring + n * 2, (size_t)g.audio_ring_frames * 4);
+	}
 	g.audio_frames = n;
 	read_screen(render);
 	gamestate_from_game();

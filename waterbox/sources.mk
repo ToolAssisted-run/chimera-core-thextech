@@ -94,14 +94,27 @@ LIBS_SRCS := $(3P)/IniProcessor/src/ini_processing.cpp $(3P)/IniProcessor/src/in
 	$(XT)/lib/Utils/dir_list_ci.cpp $(XT)/lib/AppPath/private/app_path.cpp $(XT)/lib/AppPath/private/app_path_unix.cpp \
 	$(XT)/lib/util.cpp $(XT)/lib/fmt_impl.cpp $(XT)/lib/Graphics/image_size.cpp $(XT)/lib/Graphics/size.cpp \
 	$(XT)/lib/Graphics/graphics_funcs.cpp $(XT)/lib/Graphics/xt_qoi.cpp $(XT)/lib/Archives/archives_rwops.cpp \
-	$(XT)/lib/Archives/archives_mount.cpp $(XT)/lib/Archives/archives_dir.cpp $(XT)/lib/sdl_proxy/null/mixer_null.cpp \
+	$(XT)/lib/Archives/archives_mount.cpp $(XT)/lib/Archives/archives_dir.cpp \
 	$(XT)/lib/fixed_point.cpp
+
+# ---- SDL Mixer X (3rdparty/SDL-Mixer-X): the engine's sound library, with the
+# codecs that are in its own source and need no other library: WAV, AIFF and
+# VOC, Ogg Vorbis (stb_vorbis), MP3 (dr_mp3), FLAC (dr_flac) and QOA. No SIMD
+# (every machine mixes the same). The core never opens a sound device: it
+# calls the mixer's callback itself, a step's worth of sound at a time.
+MX := $(3P)/SDL-Mixer-X
+MX_C := $(addprefix $(MX)/src/,effect_position.c effects_internal.c effect_stereoreverse.c mixer.c music.c \
+	mixer_x_deprecated.c utils.c codecs/mp3utils.c codecs/music_wav.c codecs/load_aiff.c codecs/load_voc.c \
+	codecs/music_ogg_stb.c codecs/music_drmp3.c codecs/music_drflac.c codecs/music_qoa.c)
+MX_DEFS := -DMUSIC_WAV -DMUSIC_OGG -DOGG_USE_STB -DMUSIC_MP3_DRMP3 -DMUSIC_FLAC_DRFLAC -DMUSIC_QOA -DHAVE_INTTYPES_H \
+	-DHAVE_SETENV -DHAVE_SINF -D_REENTRANT -D_USE_MATH_DEFINES -DDR_MP3_NO_SIMD=1 -DDR_FLAC_NO_SIMD=1
+MX_INCS := -I$(MX)/include -I$(MX)/src -I$(MX)/src/codecs -I$(INC_DIR)/SDL2
 
 # the C files of the tree that are not SDL's: the libraries above, miniz (the
 # core reads its zips with it) and the PGE file library's UTF converter
 XT_C_SRCS := $(FI_ZLIB) $(FI_PNG) $(LZ4_SRCS) $(MBED_SRCS) $(3P)/PGE_File_Formats/src/ConvertUTF_PGEFF.c \
 	$(XT)/lib/miniz/src/miniz.c $(XT)/lib/miniz/src/miniz_tdef.c $(XT)/lib/miniz/src/miniz_tinfl.c \
-	$(XT)/lib/miniz/src/miniz_zip.c
+	$(XT)/lib/miniz/src/miniz_zip.c $(MX_C)
 
 # ---- the engine: upstream's CMakeLists.txt THEXTECH_SRC, in the build the
 # core wants: the SDL 2 port with SDL's renderer (no OpenGL), the Luna
@@ -124,22 +137,22 @@ XT_CXX_ALL := $(XT_SRCS) $(PGEFL_SRCS) $(LIBS_SRCS) $(FI_CXX)
 XT_DEFS := -DCORE_EVERYTHING_SDL -DSDLRPOXY_SDL2 -DTHEXTECH_FIXED_POINT -DTHEXTECH_ENABLE_LUNA_AUTOCODE \
 	-DTHEXTECH_DISABLE_SDL_LOCALE -DNO_FILE_LOGGING -DDISABLE_XTECH_BUILD_DATE -DTHEXTECH_WORDSIZE=64 \
 	-DINI_PROCESSING_USE_MDX_PARSER -DPGE_USE_ARCHIVES -DPGE_FILES_PRESENT -DPGEFL_ENABLE_RWOPS \
-	-DPGE_NO_THREADING -DCUSTOM_AUDIO -DTHEXTECH_ENABLE_EDITOR  \
+	-DPGE_NO_THREADING -DTHEXTECH_ENABLE_EDITOR  \
 	-DTHEXTECH_VERSION_1=1 -DTHEXTECH_VERSION_2=8 -DTHEXTECH_VERSION_3=0 -DTHEXTECH_VERSION_4=0 \
 	-DTHEXTECH_VERSION_REL=-dev '-DMOONDUST_LOGGER_FILENAME_PREFIX="TheXTech"' \
 	'-DTHEXTECH_DIRECTORY_PREFIX="TheXTech"' \
 	-DCHIMERA_CORE -DMBEDISO_BIG_ENDIAN=0
 XT_INCS := -I. -I$(3P)/PGE_File_Formats -I$(3P)/PGE_File_Formats/src -I. -I$(INC_DIR) -I$(INC_DIR)/xt -I$(XT) -I$(XT)/src -I$(XT)/lib -I$(3P) -I$(XT)/lib/Allocator -I$(XT)/lib/fmt \
 	-I$(XT)/lib/md5 -I$(XT)/lib/sdl_proxy -I$(3P)/DirManager/include -I$(3P)/IniProcessor/include \
-	-I$(3P)/FileMapper/include -I$(3P)/mbediso/include -I$(3P)/lz4/lib -I$(FI)/Source -I$(SDL)/include
+	-I$(3P)/FileMapper/include -I$(3P)/mbediso/include -I$(3P)/lz4/lib -I$(FI)/Source -I$(SDL)/include -I$(MX)/include -I$(MX)/src
 LZ4_INC := $(3P)/lz4/lib
 XT_CXXFLAGS_COMMON := -std=gnu++14 -include string.h -include stdint.h -include xtech-compat.h -O2 -ffp-contract=off -w $(NO_BUILTIN_MATH) $(XT_DEFS) $(FI_DEFS) $(FI_INCS) $(XT_INCS)
-LIB_CFLAGS_COMMON := -std=gnu11 -O2 -w -ffp-contract=off $(NO_BUILTIN_MATH) $(FI_DEFS) $(FI_INCS) -I$(LZ4_INC) \
+LIB_CFLAGS_COMMON := -std=gnu11 -O2 -w $(MX_DEFS) $(MX_INCS) -ffp-contract=off $(NO_BUILTIN_MATH) $(FI_DEFS) $(FI_INCS) -I$(LZ4_INC) \
 	-I$(3P)/mbediso/src -I$(3P)/mbediso/include -I$(3P)/PGE_File_Formats -I$(XT)/lib/miniz/include -DMBEDISO_BIG_ENDIAN=0
 
 # ---- the core
 CORE_C_NAMES := xtech-files seams detmath wbx-entry coro
-CORE_CXX_NAMES := xtech-driver xtech-input xtech-mixer game-state
+CORE_CXX_NAMES := xtech-driver xtech-input game-state
 CORE_HDRS := xtech-driver.h xtech-input.h coro.h
 CORE_CFLAGS_COMMON := -std=gnu11 -O2 -I$(INC_DIR) -I$(SDL)/include -I$(XT)/lib/miniz/include -DCHIMERA_CORE
 CORE_CXXFLAGS_COMMON := $(XT_CXXFLAGS_COMMON)
@@ -163,9 +176,11 @@ $(PATCH_STAMP): $(wildcard $(ROOT)/patches/*.patch) apply-patches.sh
 # The engine includes <SDL2/SDL.h>: a directory (INC_DIR) that has SDL's
 # headers under SDL2/
 SDL_HDRS := $(wildcard $(SDL)/include/*.h)
-$(INC_DIR)/SDL2/.stamp: $(SDL_HDRS)
+$(INC_DIR)/SDL2/.stamp: $(SDL_HDRS) $(3P)/SDL-Mixer-X/include/SDL_mixer.h
 	@mkdir -p $(INC_DIR)/SDL2
 	cp $(SDL_HDRS) $(INC_DIR)/SDL2/
+	cp $(3P)/SDL-Mixer-X/include/SDL_mixer.h $(INC_DIR)/SDL2/
+	sed 's|\.\./SDL_mixer.h|SDL_mixer.h|' $(3P)/SDL-Mixer-X/include/SDL_mixer_ext/SDL_mixer_ext.h > $(INC_DIR)/SDL2/SDL_mixer_ext.h
 	@touch $@
 
 SDL_CFLAGS_COMMON := -O2 -fno-strict-aliasing $(SDL_DEFS) -I$(SDL)/include
