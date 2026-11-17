@@ -1,0 +1,6 @@
+[submodule "extern/TheXTech"]
+	path = extern/TheXTech
+	url = https://github.com/TheXTech/TheXTech.git
+[submodule "extern/SDL"]
+	path = extern/SDL
+	url = https://github.com/libsdl-org/SDL.git

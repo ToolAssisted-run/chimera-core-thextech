@@ -1,0 +1,44 @@
+diff --git a/src/control/controls.cpp b/src/control/controls.cpp
+index 2013536..1535db5 100644
+--- a/src/control/controls.cpp
++++ b/src/control/controls.cpp
+@@ -776,6 +776,9 @@ void Init()
+ #ifdef INPUT_16M_H
+     g_InputMethodTypes.push_back(new InputMethodType_16M);
+ #endif
++#ifdef CHIMERA_PAD_H
++    g_InputMethodTypes.push_back(new InputMethodType_Chimera);
++#endif
+ #ifdef KEYBOARD_H
+     g_InputMethodTypes.push_back(new InputMethodType_Keyboard);
+ #endif
+diff --git a/src/control/controls_methods.h b/src/control/controls_methods.h
+index 4bf22f9..8ecb7d2 100644
+--- a/src/control/controls_methods.h
++++ b/src/control/controls_methods.h
+@@ -23,7 +23,11 @@
+ #ifndef CONTROLS_METHODS_H
+ #define CONTROLS_METHODS_H
+ 
+-#if   defined(__3DS__)
++#if   defined(CHIMERA_CORE)
++
++#include "xtech-input.h"
++
++#elif defined(__3DS__)
+ 
+ #include "control/input_3ds.h"
+ 
+diff --git a/src/sound_thread.h b/src/sound_thread.h
+index b78b3e2..6744740 100644
+--- a/src/sound_thread.h
++++ b/src/sound_thread.h
+@@ -24,7 +24,7 @@
+ 
+ #include <stdint.h>
+ 
+-#ifndef THEXTECH_NO_SDL_BUILD
++#if !defined(THEXTECH_NO_SDL_BUILD) && !defined(CHIMERA_CORE)
+ 
+ /**
+  * @brief Enqueues the SFX but does not block

@@ -1,0 +1,96 @@
+{
+  "package": "thextech",
+  "effectiveTerms": "GPL-3.0-or-later (TheXTech's, with this repository's patches and integration); the libraries' own licences",
+  "commercialUse": "allowed under the GPL: the source must go with the program",
+  "note": "The built core is TheXTech, the C++ port of Super Mario Bros. X (SMBX 1.3, by Andrew Spinks, Redigit), by Vitaly Novichkov and the TheXTech contributors, compiled from the submodule extern/TheXTech with this repository's patches/ applied (a modified copy of its source, under its licence; the corresponding source is this repository and the commit named below), with SDL 2, FreeImageLite (with libpng and zlib), lz4, mbediso, the Moondust file library, IniProcessor, DirManager, fmt and miniz it carries. The package carries no game asset: the asset pack and the episodes are the project's, supplied by the user. No patch was sent to TheXTech.",
+  "components": [
+    {
+      "name": "chimera-core-thextech (integration)",
+      "license": "GPL-3.0-or-later",
+      "url": "https://github.com/ToolAssisted-run/chimera-core-thextech",
+      "commit": "{selfCommit}",
+      "file": "LICENSE",
+      "sourceUrl": "https://github.com/ToolAssisted-run/chimera-core-thextech/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "TheXTech",
+      "license": "GPL-3.0-or-later",
+      "url": "https://github.com/TheXTech/TheXTech",
+      "commit": "{submodule:extern/TheXTech}",
+      "file": "extern/TheXTech/LICENSE",
+      "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "SDL 2",
+      "license": "zlib",
+      "url": "https://github.com/libsdl-org/SDL",
+      "commit": "{submodule:extern/SDL}",
+      "file": "extern/SDL/LICENSE.txt",
+      "sourceUrl": "https://github.com/libsdl-org/SDL/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "FreeImageLite (in TheXTech, 3rdparty/FreeImageLite)",
+      "license": "FreeImage Public License or GPL-3.0",
+      "url": "https://github.com/WohlSoft/libFreeImage",
+      "commit": "{submodule:extern/TheXTech}",
+      "file": "extern/TheXTech/3rdparty/FreeImageLite/license-gplv3.txt",
+      "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "lz4 (in TheXTech, 3rdparty/lz4)",
+      "license": "BSD-2-Clause (library)",
+      "url": "https://github.com/lz4/lz4",
+      "commit": "{submodule:extern/TheXTech}",
+      "file": "extern/TheXTech/3rdparty/lz4/LICENSE",
+      "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "mbediso (in TheXTech, 3rdparty/mbediso)",
+      "license": "MIT",
+      "url": "https://github.com/WohlSoft/mbediso",
+      "commit": "{submodule:extern/TheXTech}",
+      "file": "extern/TheXTech/3rdparty/mbediso/LICENSE",
+      "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "Moondust file library (in TheXTech, 3rdparty/PGE_File_Formats)",
+      "license": "MIT",
+      "url": "https://github.com/WohlSoft/PGE-File-Library-STL",
+      "commit": "{submodule:extern/TheXTech}",
+      "file": "extern/TheXTech/3rdparty/PGE_File_Formats/LICENSE",
+      "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "IniProcessor (in TheXTech, 3rdparty/IniProcessor)",
+      "license": "MIT",
+      "url": "https://github.com/WohlSoft/IniProcessing",
+      "commit": "{submodule:extern/TheXTech}",
+      "file": "extern/TheXTech/3rdparty/IniProcessor/LICENSE.txt",
+      "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "DirManager (in TheXTech, 3rdparty/DirManager)",
+      "license": "MIT",
+      "url": "https://github.com/WohlSoft/DirManager",
+      "commit": "{submodule:extern/TheXTech}",
+      "file": "extern/TheXTech/3rdparty/DirManager/LICENSE.txt",
+      "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "fmt (in TheXTech, lib/fmt)",
+      "license": "MIT",
+      "url": "https://github.com/fmtlib/fmt",
+      "commit": "{submodule:extern/TheXTech}",
+      "file": "extern/TheXTech/lib/fmt/LICENSE.rst",
+      "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "miniz (in TheXTech, lib/miniz)",
+      "license": "MIT",
+      "url": "https://github.com/richgel999/miniz",
+      "commit": "{submodule:extern/TheXTech}",
+      "file": "extern/TheXTech/lib/miniz/LICENSE",
+      "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+# Design log - the TheXTech core
+
+Dated entries: what was decided, why, and what was measured. Written for
+someone who has never seen this repository.
+
+## 2026-11-17 - The request and the feasibility answers
+
+Chimera issue 608 asked for SMBX (Super Mario Bros. X). The owner decided: a
+game core of TheXTech, taking the person's own asset pack and episodes, with
+the core's patches kept in this repository only. The answers below are from
+TheXTech's source at commit d963c731 (1.8-dev), not from its website.
+
+- **A new core?** Yes: nothing in Chimera runs a game engine of this kind
+  (the nearest are the Retro Engine and SDLPoP2 game cores, whose shape this
+  one copies).
+- **Licence.** GPL-3.0-or-later (the engine's LICENSE); its libraries are MIT,
+  zlib or BSD (package-licenses.json lists each). Modified binary
+  redistribution is allowed with the source: this repository and the TheXTech
+  commit it pins are that source, and the package names both. TheXTech's
+  AGENTS.md forbids AI-written contributions to it: no patch here was sent
+  upstream, and the LICENSE says so.
+- **One thread on one clock.** The game logic is one thread at 64.1025 steps a
+  second (`frame_timer.cpp`: 15.6 ms a step), in fixed point (the engine's
+  `THEXTECH_FIXED_POINT`, on by default), with one PCG32 random generator
+  seeded in `main()` from `time()`. The engine's own threads (a loader, a
+  list builder, a sound thread, a screenshot thread) are compiled out
+  (`PGE_NO_THREADING`, patches/0001 for the sound thread). Its recordings
+  (.rec) replay to identical state, which is the best sign there is.
+- **The picture.** SDL 2's software renderer (the engine's `-r sw`) into a
+  window of the dummy video driver, read back after each step. No GPU.
+- **Recompilation.** None.
+- **What the user brings.** The asset pack (the game: pictures, sounds, music,
+  its gameinfo.ini) and the episodes. The official pack is Nintendo's and
+  fans' work under a licence of its own: never downloaded, never committed.
+- **What a public runner can run.** A placeholder pack made on the runner and
+  the engine's own test levels (see "Tests"). Nothing of a real game.
+- **Size.** A state of a test level in play is 20 MB. The pack and the
+  episodes sit in sealed memory (declared 1.5 GiB), outside every state.
+
+## The shape (decisions)
+
+- **The engine's main runs on a coroutine** (`coro.c`, copied from the
+  SDLPoP2 core). GameMain is one blocking function with loops of its own for
+  the menu, the levels, the world map and the credits; the core takes control
+  back each time the engine presents a picture (`SDL_RenderPresent`) or waits
+  (`SDL_Delay`), so a **step is one frame the engine draws**, and that needs
+  no change to the engine. The coroutine's stack is guest memory, so a state
+  taken between steps carries the whole program.
+- **No waiting.** The command line carries the engine's "unlimited frame
+  rate" (`-x`), so every pass of its loop is a step, and no frame skipping
+  (`--no-frameskip`: it depends on how long a frame took).
+- **Time is the step count.** SDL's tick and performance counters, the
+  engine's microsecond counter and `time()` answer from the step count (at
+  64.1025 a second) and the randomSeed setting; a wait is a step. The host's
+  clock reaches the machine nowhere that matters (the engine reads it for
+  log lines and timing statistics only).
+- **The disk is the machine's own** (`xtech-files.c`). The engine opens and
+  lists files with the C library and SDL; the link wraps `fopen`,
+  `SDL_RWFromFile`, `opendir`, `readdir`, `mkdir`, `unlink`, `rename`,
+  `stat`, `access`, `getenv` and `getpwuid`, in both builds. The pack zip is
+  `/xt/pack`, the engine's user folder `/xt/user` (episodes zips go into its
+  worlds folder); each file is inflated when opened, and what the engine
+  writes (its settings, its saves) is a file in guest memory carried by
+  states. Nothing is read from or written to the computer: the "disk" test
+  runs both builds under strace. The environment is empty (`getenv` answers
+  nothing), and the language is the setting, never the computer's.
+- **Controls are the engine's own input method** (`xtech-input.cpp`, selected
+  by patches/0001 in place of the keyboard, gamepad and touch types): two
+  pads of ten controls; the first is player 1's as soon as the engine looks
+  for a controller, the second when a button of it is first pressed. A step
+  that reads the controls is one the engine called `Controls::Update` in;
+  the others (loading) are lag frames.
+- **Properties** (`game-state.cpp`): coins, lives, score, each player's
+  position and speed in the engine's own 32.32 fixed point (so a poke never
+  converts), state, hearts, section, and the title menu's page and cursor.
+  A value is written back only when it was changed in the block.
+- **Slots, not firmware.** An asset pack is not one file with one hash: there
+  are many (the official one, its translations, fan packs). It is the
+  project's file, hashed by the project, so it is a slot (`pack`, one zip,
+  required) and the episodes another (`episodes`, any number of zips). This
+  needs no new declaration in Chimera: the Retro Engine core takes mods the
+  same way.
+- **No sound yet.** The engine's mixer is SDL_mixer_X with AudioCodecs;
+  building that for the guest is a task of its own. The engine's stub mixer
+  (its own `mixer_null.cpp`) fails to open, so the engine runs with its
+  sound off. Everything else here is independent of it.
+
+## Measured (placeholder pack and the engine's test levels)
+
+See the gate's output in docs/BUILDING.md; at the commit that made this
+entry: native = sandbox for 700 steps of Slope test.lvl (picture, sound,
+lag, step count and memory), a state saved and loaded before every step =
+straight (20,259,980 state bytes), a state carried into a new host at steps
+120 and 400 = straight, the title menu answering the pad, Player 2's pad
+connecting, a poke of a player's position landing, nothing written on the
+disk.
+
+## What cannot be proved without a real asset pack
+
+The placeholder pack is one empty 64x64 picture per name, so:
+
+- the picture is blank: nothing here shows the engine draws what it should;
+  that is SDL's and the engine's own work, run as upstream runs it, but it
+  was not looked at;
+- the engine's draw queue, fonts, lighting and animations were not exercised
+  with real sprite sizes (a pack of 1x1 pictures made the engine's draw queue
+  overflow on tiled backgrounds, which is why the pictures are 64x64);
+- no real episode was played: the test levels are the engine's own test
+  levels, with the placeholder pack's pictures;
+- the run of an official episode from power on, a world map walk, a save and
+  load of the game's progress, and a real movie are all untried.
+
+## Sharp edges found
+
+- The title menu needs an `intro.lvl` in the pack (it plays a level behind
+  it); without one the engine exits ("Can't find any intro level file").
+- `Files::fileExists` and the loaders go through `SDL_RWFromFile`, which SDL
+  built in its minimal configuration opens without the C library's `fopen`
+  symbol: wrapping `fopen` alone left every file read to the computer's
+  disk. The link wraps `SDL_RWFromFile` as well.
+- The window icon load dereferences a null handle when the pack has no
+  `graphics/ui/icon/thextech_32.png` (upstream, not patched here): every
+  real pack has it.

@@ -1,0 +1,29 @@
+{
+  "_comment": [
+    "Default bindings for TheXTech's two pads. Player 1 on the keyboard as the engine's own defaults have it - the arrows, Z to jump, A to spin jump, X to run, S for the alternate run, Shift to drop an item from the reserve, Enter for Start - and on the first pad; player 2 on the second pad."
+  ],
+  "AllTrollers": {
+    "Super Mario Bros. X": {
+      "P1 Up": "Up, J1 POV0U, X1 DpadUp, X1 LStickUp",
+      "P1 Down": "Down, J1 POV0D, X1 DpadDown, X1 LStickDown",
+      "P1 Left": "Left, J1 POV0L, X1 DpadLeft, X1 LStickLeft",
+      "P1 Right": "Right, J1 POV0R, X1 DpadRight, X1 LStickRight",
+      "P1 Jump": "Z, J1 B1, X1 A",
+      "P1 Alt Jump": "A, J1 B4, X1 Y",
+      "P1 Run": "X, J1 B3, X1 X",
+      "P1 Alt Run": "S, J1 B2, X1 B",
+      "P1 Drop": "Shift, J1 B9, X1 Back",
+      "P1 Start": "Enter, J1 B10, X1 Start",
+      "P2 Up": "J2 POV0U, X2 DpadUp, X2 LStickUp",
+      "P2 Down": "J2 POV0D, X2 DpadDown, X2 LStickDown",
+      "P2 Left": "J2 POV0L, X2 DpadLeft, X2 LStickLeft",
+      "P2 Right": "J2 POV0R, X2 DpadRight, X2 LStickRight",
+      "P2 Jump": "J2 B1, X2 A",
+      "P2 Alt Jump": "J2 B4, X2 Y",
+      "P2 Run": "J2 B3, X2 X",
+      "P2 Alt Run": "J2 B2, X2 B",
+      "P2 Drop": "J2 B9, X2 Back",
+      "P2 Start": "J2 B10, X2 Start"
+    }
+  }
+}
