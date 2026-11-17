@@ -20,6 +20,8 @@
 #define GATE_HARNESS_H
 
 #include <stdint.h>
+#include <sys/stat.h>
+#include <sys/types.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,9 +35,12 @@
  * opened with the real one */
 #ifdef GATE_NATIVE
 FILE *__real_fopen(const char *path, const char *mode);
+int __real_mkdir(const char *path, mode_t mode);
 #define gate_fopen __real_fopen
+#define gate_mkdir __real_mkdir
 #else
 #define gate_fopen fopen
+#define gate_mkdir mkdir
 #endif
 
 struct gate_core
@@ -406,6 +411,13 @@ static int gate_run(const struct gate_core *c, const struct gate_opts *o)
 		{
 			char path[1024];
 			snprintf(path, sizeof path, "%s/%s", o->savedataOut, c->savedata_name(i));
+			/* the exported name has folders: made first */
+			for (char *slash = strchr(path + strlen(o->savedataOut) + 1, '/'); slash; slash = strchr(slash + 1, '/'))
+			{
+				*slash = '\0';
+				gate_mkdir(path, 0777);
+				*slash = '/';
+			}
 			FILE *sf = gate_fopen(path, "wb");
 			if (sf) { fwrite(c->savedata_buffer(i), 1, (size_t)c->savedata_size(i), sf); fclose(sf); }
 			printf("savedata[%s]=%lld\n", c->savedata_name(i), (long long)c->savedata_size(i));

@@ -48,6 +48,9 @@
 		"property.player_mount": "Le véhicule que monte le joueur (0 aucun)",
 		"property.menu_mode": "La page du menu titre (0 la page principale, puis les numéros propres au moteur)",
 		"property.menu_cursor": "L'élément sélectionné du menu titre",
-		"property.selected_episode": "L'épisode sélectionné dans la liste du menu"
+		"property.selected_episode": "L'épisode sélectionné dans la liste du menu",
+		"slot.savedata": "Données de sauvegarde",
+		"slot.savedata.help": "La progression du jeu, telle que l'a donnée Exporter les données de sauvegarde : des zips des sauvegardes du moteur sous leurs propres chemins (settings/gamesaves/...). Elles sont mises en place avant le démarrage du jeu, qui les trouve comme les siennes.",
+		"error.save_data_is_not_one_this": "%1 dans %2 n'est pas une sauvegarde que ce core accepte : celles du jeu sont sous settings/gamesaves/."
 	}
 }

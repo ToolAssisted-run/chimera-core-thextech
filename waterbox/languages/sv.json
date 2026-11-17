@@ -48,6 +48,9 @@
 		"property.player_mount": "Fordonet spelaren åker på (0 inget)",
 		"property.menu_mode": "Titelmenyns sida (0 huvudsidan, sedan motorns egna nummer)",
 		"property.menu_cursor": "Titelmenyns markerade post",
-		"property.selected_episode": "Episoden som är markerad i menyns lista"
+		"property.selected_episode": "Episoden som är markerad i menyns lista",
+		"slot.savedata": "Sparad data",
+		"slot.savedata.help": "Spelets framsteg, som Exportera sparad data gav den: zip-filer med motorns sparfiler under deras egna sökvägar (settings/gamesaves/...). De läggs på plats innan spelet startar, så spelet hittar dem som sina egna.",
+		"error.save_data_is_not_one_this": "%1 i %2 är inte sparad data som den här kärnan tar: spelets sparfiler ligger under settings/gamesaves/."
 	}
 }

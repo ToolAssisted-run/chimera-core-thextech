@@ -21,6 +21,16 @@
         "zip"
       ],
       "help": "slot.episodes.help"
+    },
+    {
+      "id": "savedata",
+      "title": "slot.savedata",
+      "min": 0,
+      "max": -1,
+      "formats": [
+        "zip"
+      ],
+      "help": "slot.savedata.help"
     }
   ]
 }

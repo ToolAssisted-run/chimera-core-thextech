@@ -48,6 +48,9 @@
 		"property.player_mount": "Kendaraan yang ditunggangi pemain (0 tidak ada)",
 		"property.menu_mode": "Halaman menu judul (0 halaman utama, lalu nomor milik mesin sendiri)",
 		"property.menu_cursor": "Item menu judul yang terpilih",
-		"property.selected_episode": "Episode yang terpilih di daftar menu"
+		"property.selected_episode": "Episode yang terpilih di daftar menu",
+		"slot.savedata": "Data simpanan",
+		"slot.savedata.help": "Kemajuan permainan, seperti yang diberikan Ekspor data simpanan: zip berisi simpanan mesin dengan jalurnya sendiri (settings/gamesaves/...). Semuanya ditaruh sebelum permainan mulai, sehingga permainan menemukannya sebagai miliknya.",
+		"error.save_data_is_not_one_this": "%1 di %2 bukan data simpanan yang diterima core ini: simpanan permainan ada di settings/gamesaves/."
 	}
 }

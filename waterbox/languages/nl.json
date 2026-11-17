@@ -48,6 +48,9 @@
 		"property.player_mount": "Het voertuig waarop de speler rijdt (0 geen)",
 		"property.menu_mode": "De pagina van het titelmenu (0 de hoofdpagina, daarna de eigen nummers van de engine)",
 		"property.menu_cursor": "Het geselecteerde item van het titelmenu",
-		"property.selected_episode": "De in de lijst van het menu geselecteerde aflevering"
+		"property.selected_episode": "De in de lijst van het menu geselecteerde aflevering",
+		"slot.savedata": "Opslagdata",
+		"slot.savedata.help": "De voortgang van het spel, zoals Opslagdata exporteren die gaf: zips met de opslagbestanden van de engine onder hun eigen paden (settings/gamesaves/...). Ze worden klaargezet voordat het spel start, zodat het spel ze als de zijne vindt.",
+		"error.save_data_is_not_one_this": "%1 in %2 is geen opslagdata die deze core accepteert: de opslagbestanden van het spel staan onder settings/gamesaves/."
 	}
 }

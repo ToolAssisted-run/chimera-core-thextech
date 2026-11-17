@@ -48,6 +48,9 @@
 		"property.player_mount": "플레이어가 타고 있는 탈것(0 없음)",
 		"property.menu_mode": "타이틀 메뉴의 페이지(0은 메인 페이지, 이후는 엔진 고유의 번호)",
 		"property.menu_cursor": "타이틀 메뉴에서 선택된 항목",
-		"property.selected_episode": "메뉴 목록에서 선택된 에피소드"
+		"property.selected_episode": "메뉴 목록에서 선택된 에피소드",
+		"slot.savedata": "저장 데이터",
+		"slot.savedata.help": "'저장 데이터 내보내기'가 준 게임의 진행 상황입니다. 엔진의 저장 파일을 각자의 경로(settings/gamesaves/...) 그대로 담은 zip을 지정합니다. 게임이 시작되기 전에 제자리에 놓이므로 게임이 자신의 저장으로 찾습니다.",
+		"error.save_data_is_not_one_this": "%2 안의 %1은(는) 이 코어가 받는 저장 데이터가 아닙니다. 게임의 저장은 settings/gamesaves/ 아래에 있습니다."
 	}
 }

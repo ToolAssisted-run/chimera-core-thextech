@@ -48,6 +48,9 @@
 		"property.player_mount": "Il veicolo su cui va il giocatore (0 nessuno)",
 		"property.menu_mode": "La pagina del menu del titolo (0 la principale, poi i numeri propri del motore)",
 		"property.menu_cursor": "La voce selezionata del menu del titolo",
-		"property.selected_episode": "L'episodio selezionato nell'elenco del menu"
+		"property.selected_episode": "L'episodio selezionato nell'elenco del menu",
+		"slot.savedata": "Dati di salvataggio",
+		"slot.savedata.help": "I progressi del gioco, come li ha dati Esporta dati di salvataggio: zip dei salvataggi del motore con i loro percorsi (settings/gamesaves/...). Vengono messi a posto prima dell'avvio, così il gioco li trova come propri.",
+		"error.save_data_is_not_one_this": "%1 in %2 non è un salvataggio che questo core accetta: quelli del gioco stanno in settings/gamesaves/."
 	}
 }

@@ -48,6 +48,9 @@
 		"property.player_mount": "Phương tiện người chơi đang cưỡi (0 không có)",
 		"property.menu_mode": "Trang của menu tiêu đề (0 trang chính, rồi các số riêng của công cụ)",
 		"property.menu_cursor": "Mục đang chọn của menu tiêu đề",
-		"property.selected_episode": "Tập đang chọn trong danh sách menu"
+		"property.selected_episode": "Tập đang chọn trong danh sách menu",
+		"slot.savedata": "Dữ liệu lưu",
+		"slot.savedata.help": "Tiến trình của trò chơi, như Xuất dữ liệu lưu đã đưa: các zip chứa tệp lưu của công cụ với đường dẫn riêng của chúng (settings/gamesaves/...). Chúng được đặt vào chỗ trước khi trò chơi bắt đầu, nên trò chơi thấy chúng như của chính mình.",
+		"error.save_data_is_not_one_this": "%1 trong %2 không phải dữ liệu lưu mà core này nhận: các tệp lưu của trò chơi nằm trong settings/gamesaves/."
 	}
 }

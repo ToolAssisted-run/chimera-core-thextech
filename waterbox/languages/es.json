@@ -48,6 +48,9 @@
 		"property.player_mount": "El vehículo que monta el jugador (0 ninguno)",
 		"property.menu_mode": "La página del menú de título (0 la principal, luego los números propios del motor)",
 		"property.menu_cursor": "El elemento seleccionado del menú de título",
-		"property.selected_episode": "El episodio seleccionado en la lista del menú"
+		"property.selected_episode": "El episodio seleccionado en la lista del menú",
+		"slot.savedata": "Datos de guardado",
+		"slot.savedata.help": "El progreso del juego, tal como lo dio Exportar datos de guardado: zips de las partidas del motor bajo sus propias rutas (settings/gamesaves/...). Se colocan antes de que empiece el juego, que las encuentra como propias.",
+		"error.save_data_is_not_one_this": "%1 en %2 no es un dato de guardado que este core acepte: las partidas del juego están bajo settings/gamesaves/."
 	}
 }

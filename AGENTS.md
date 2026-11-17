@@ -35,7 +35,7 @@ the project brings them as zips.
 git submodule update --init extern/TheXTech extern/SDL
 git -C extern/TheXTech submodule update --init 3rdparty/PGE_File_Formats 3rdparty/FreeImageLite \
     3rdparty/IniProcessor 3rdparty/DirManager 3rdparty/lz4 3rdparty/mbediso 3rdparty/FileMapper \
-    3rdparty/SDL-Mixer-X
+    3rdparty/SDL-Mixer-X 3rdparty/AudioCodecs
 cd waterbox
 ./run-gate.sh -m <miniBox> [-p <asset pack zip>]
 ./tests/run-frontend.sh --chimera-root <chimera>

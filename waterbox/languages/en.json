@@ -48,6 +48,9 @@
 		"property.player_mount": "The vehicle the player rides (0 none)",
 		"property.menu_mode": "The title menu's page (0 the main page, then the engine's own numbers)",
 		"property.menu_cursor": "The title menu's selected item",
-		"property.selected_episode": "The episode selected in the menu's list"
+		"property.selected_episode": "The episode selected in the menu's list",
+		"slot.savedata": "Save data",
+		"slot.savedata.help": "The game's progress, as Export Save Data gave it: zips of the engine's game saves under their own paths (settings/gamesaves/...). They are put in place before the game starts, so the game finds them as its own.",
+		"error.save_data_is_not_one_this": "%1 in %2 is not save data this core takes: the game's saves are under settings/gamesaves/."
 	}
 }

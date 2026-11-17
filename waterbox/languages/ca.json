@@ -48,6 +48,9 @@
 		"property.player_mount": "El vehicle que munta el jugador (0 cap)",
 		"property.menu_mode": "La pàgina del menú de títol (0 la principal, després els números propis del motor)",
 		"property.menu_cursor": "L'element seleccionat del menú de títol",
-		"property.selected_episode": "L'episodi seleccionat a la llista del menú"
+		"property.selected_episode": "L'episodi seleccionat a la llista del menú",
+		"slot.savedata": "Dades de desat",
+		"slot.savedata.help": "El progrés del joc, tal com l'ha donat Exporta les dades de desat: zips dels desats del motor amb els seus propis camins (settings/gamesaves/...). Es posen al seu lloc abans que comenci el joc, que els troba com a propis.",
+		"error.save_data_is_not_one_this": "%1 a %2 no és una dada de desat que aquest core accepti: els desats del joc són a settings/gamesaves/."
 	}
 }

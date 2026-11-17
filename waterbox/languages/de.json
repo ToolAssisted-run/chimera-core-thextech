@@ -48,6 +48,9 @@
 		"property.player_mount": "Das Fahrzeug, auf dem der Spieler reitet (0 keines)",
 		"property.menu_mode": "Die Seite des Titelmenüs (0 die Hauptseite, dann die eigenen Zahlen der Engine)",
 		"property.menu_cursor": "Der ausgewählte Eintrag des Titelmenüs",
-		"property.selected_episode": "Die im Menü ausgewählte Episode der Liste"
+		"property.selected_episode": "Die im Menü ausgewählte Episode der Liste",
+		"slot.savedata": "Spielstände",
+		"slot.savedata.help": "Der Spielfortschritt, wie Spielstände exportieren ihn lieferte: Zip-Dateien mit den Spielständen der Engine unter ihren eigenen Pfaden (settings/gamesaves/...). Sie werden vor dem Spielstart eingelegt, damit das Spiel sie als seine eigenen findet.",
+		"error.save_data_is_not_one_this": "%1 in %2 sind keine Spielstände, die dieser Core nimmt: Die Spielstände liegen unter settings/gamesaves/."
 	}
 }

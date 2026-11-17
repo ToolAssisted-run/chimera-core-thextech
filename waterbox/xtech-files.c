@@ -60,7 +60,11 @@ int __real_open(const char *path, int flags, ...);
 
 #define PACK_ROOT "/xt/pack"
 #define USER_ROOT "/xt/user"
+#define SAVE_FOLDER USER_ROOT "/settings/gamesaves/"
+#define SAVE_MAX 1024
 #define ISO_PATH "/xt/iso/pack.iso"
+static int *g_save_list;   /* Export Save Data's list, in invisible memory: indices into g_ufiles */
+static int g_save_count;
 static int g_pack_iso;   /* the pack is an ISO image the engine mounts itself */
 
 /* ------------------------------------------------------------ settings */
@@ -826,13 +830,58 @@ static int open_zip_data(const char *file, const uint8_t *data, size_t size, cha
 	return 1;
 }
 
-/* the first the engine's user folder holds: the project's saves, each a zip
- * of the folder the engine keeps its saves in; the Save data slot */
-static int seed_saves(struct zlist *list, char *err, int errsize)
+/* The project's save data (the savedata slot): zips of what Export Save Data
+ * gave - the engine's game saves, each under the path it was exported with
+ * (settings/gamesaves/...) - put in the engine's user folder at Init, as
+ * files in guest memory, so the game finds them as its own. */
+static int seed_saves(char *err, int errsize)
 {
-	(void)list;
-	(void)err;
-	(void)errsize;
+	char name[256];
+	for (int k = 0; wbx_slot_name("savedata", k, name, (int)sizeof name); k++)
+	{
+		uint8_t *data;
+		size_t size;
+		if (read_whole(name, &data, &size) != 0)
+		{
+			snprintf(err, (size_t)errsize, "error.zip_could_not_be_read" TEXT_ARG "%s", name);
+			return 0;
+		}
+		mz_zip_archive z;
+		memset(&z, 0, sizeof z);
+		if (!mz_zip_reader_init_mem(&z, data, size, 0))
+		{
+			snprintf(err, (size_t)errsize, "error.is_not_a_zip" TEXT_ARG "%s", name);
+			return 0;
+		}
+		char entry[1100], path[1100], virt[1200];
+		for (mz_uint i = 0; i < mz_zip_reader_get_num_files(&z); i++)
+		{
+			if (mz_zip_reader_is_file_a_directory(&z, i)) continue;
+			if (mz_zip_reader_get_filename(&z, i, entry, sizeof entry) == 0) continue;
+			if (!zip_entry_path(entry, path, sizeof path)) continue;
+			snprintf(virt, sizeof virt, USER_ROOT "%s", path);
+			if (strncmp(virt, SAVE_FOLDER, sizeof SAVE_FOLDER - 1) != 0)
+			{
+				mz_zip_reader_end(&z);
+				snprintf(err, (size_t)errsize, "error.save_data_is_not_one_this" TEXT_ARG "%s" TEXT_ARG "%s", entry, name);
+				return 0;
+			}
+			mz_zip_archive_file_stat st;
+			if (!mz_zip_reader_file_stat(&z, i, &st)) continue;
+			struct ufile *u = add_ufile(virt, 0);
+			if (!u) { mz_zip_reader_end(&z); snprintf(err, (size_t)errsize, "error.out_of_memory"); return 0; }
+			u->data = (uint8_t *)malloc(st.m_uncomp_size ? (size_t)st.m_uncomp_size : 1);
+			u->cap = (size_t)st.m_uncomp_size;
+			u->size = (size_t)st.m_uncomp_size;
+			if (!u->data || !mz_zip_reader_extract_to_mem(&z, i, u->data, u->size, 0))
+			{
+				mz_zip_reader_end(&z);
+				snprintf(err, (size_t)errsize, "error.zip_could_not_be_read" TEXT_ARG "%s", name);
+				return 0;
+			}
+		}
+		mz_zip_reader_end(&z);
+	}
 	return 1;
 }
 
@@ -840,6 +889,7 @@ int xtech_files_load(const struct xtech_settings *s, char *err, int errsize)
 {
 	char name[256];
 	g_real_ok = 1;
+	g_save_list = (int *)alloc_invisible(SAVE_MAX * sizeof(int));
 	g_log = s->verbose;
 	{ char v[8] = ""; wbx_setting_str("verboseLog", v, (int)sizeof v); if (!strcmp(v, "2")) g_log = 2; }
 
@@ -923,7 +973,7 @@ int xtech_files_load(const struct xtech_settings *s, char *err, int errsize)
 		}
 	}
 
-	if (!seed_saves(&list, err, errsize)) return 0;
+	if (!seed_saves(err, errsize)) return 0;
 
 	/* the file table: sorted, the first of a path kept, in the arena */
 	qsort(list.v, list.count, sizeof *list.v, cmp_zfile);
@@ -955,8 +1005,34 @@ int xtech_files_load(const struct xtech_settings *s, char *err, int errsize)
 	return 1;
 }
 
-/* Export Save Data: not yet */
-int xtech_saves_count(void) { return 0; }
-const char *xtech_saves_name(int index) { (void)index; return ""; }
-int64_t xtech_saves_size(int index) { (void)index; return 0; }
-const uint8_t *xtech_saves_data(int index) { (void)index; return NULL; }
+/* Export Save Data: the files the engine wrote for the game's progress - its
+ * game saves folder, under the user folder - as the zip entries the person
+ * sees (the path from the user folder, '/' between parts). The list is made
+ * when asked, between steps, in invisible memory: a tool's question leaves
+ * the machine as it was. The names point into the files' own paths. */
+
+int xtech_saves_count(void)
+{
+	if (!g_save_list) return 0;
+	g_save_count = 0;
+	for (size_t i = 0; i < g_ufile_count && g_save_count < SAVE_MAX; i++)
+	{
+		const struct ufile *u = &g_ufiles[i];
+		if (!u->dead && !u->dir && u->size > 0 && !strncmp(u->path, SAVE_FOLDER, sizeof SAVE_FOLDER - 1))
+			g_save_list[g_save_count++] = (int)i;
+	}
+	return g_save_count;
+}
+const char *xtech_saves_name(int index)
+{
+	if (index < 0 || index >= g_save_count) return "";
+	return g_ufiles[g_save_list[index]].path + sizeof USER_ROOT;
+}
+int64_t xtech_saves_size(int index)
+{
+	return index < 0 || index >= g_save_count ? 0 : (int64_t)g_ufiles[g_save_list[index]].size;
+}
+const uint8_t *xtech_saves_data(int index)
+{
+	return index < 0 || index >= g_save_count ? NULL : g_ufiles[g_save_list[index]].data;
+}

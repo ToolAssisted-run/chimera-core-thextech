@@ -48,6 +48,9 @@
 		"property.player_mount": "Vehiculul pe care îl călărește jucătorul (0 niciunul)",
 		"property.menu_mode": "Pagina meniului de titlu (0 cea principală, apoi numerele proprii ale motorului)",
 		"property.menu_cursor": "Elementul selectat din meniul de titlu",
-		"property.selected_episode": "Episodul selectat în lista meniului"
+		"property.selected_episode": "Episodul selectat în lista meniului",
+		"slot.savedata": "Date de salvare",
+		"slot.savedata.help": "Progresul jocului, așa cum l-a dat Exportă datele de salvare: zip-uri cu salvările motorului sub propriile căi (settings/gamesaves/...). Sunt puse la loc înainte ca jocul să pornească, iar jocul le găsește ca fiind ale lui.",
+		"error.save_data_is_not_one_this": "%1 din %2 nu este o salvare pe care acest core o primește: salvările jocului sunt în settings/gamesaves/."
 	}
 }

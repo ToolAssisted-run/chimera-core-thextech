@@ -48,6 +48,9 @@
 		"property.player_mount": "Pojazd, na którym jedzie gracz (0 brak)",
 		"property.menu_mode": "Strona menu tytułowego (0 główna, potem własne numery silnika)",
 		"property.menu_cursor": "Zaznaczona pozycja menu tytułowego",
-		"property.selected_episode": "Epizod zaznaczony na liście menu"
+		"property.selected_episode": "Epizod zaznaczony na liście menu",
+		"slot.savedata": "Dane zapisu",
+		"slot.savedata.help": "Postęp gry, tak jak go dało Eksportuj dane zapisu: zipy z zapisami silnika pod ich własnymi ścieżkami (settings/gamesaves/...). Są umieszczane przed startem gry, więc gra znajduje je jak własne.",
+		"error.save_data_is_not_one_this": "%1 w %2 nie jest zapisem, który ten rdzeń przyjmuje: zapisy gry leżą w settings/gamesaves/."
 	}
 }

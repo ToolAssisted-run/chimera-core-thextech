@@ -48,6 +48,9 @@
 		"property.player_mount": "Køretøjet, spilleren kører på (0 ingen)",
 		"property.menu_mode": "Titelmenuens side (0 hovedsiden, derefter motorens egne numre)",
 		"property.menu_cursor": "Titelmenuens valgte punkt",
-		"property.selected_episode": "Episoden valgt på menuens liste"
+		"property.selected_episode": "Episoden valgt på menuens liste",
+		"slot.savedata": "Gemte data",
+		"slot.savedata.help": "Spillets fremskridt, som Eksportér gemte data gav det: zip-filer med motorens gemte spil under deres egne stier (settings/gamesaves/...). De lægges på plads, før spillet starter, så spillet finder dem som sine egne.",
+		"error.save_data_is_not_one_this": "%1 i %2 er ikke gemte data, som denne kerne tager: spillets gemte filer ligger under settings/gamesaves/."
 	}
 }

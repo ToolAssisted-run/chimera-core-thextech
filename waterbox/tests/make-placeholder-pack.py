@@ -44,6 +44,41 @@ def wav(freq, seconds, volume=8000):
             b"data" + struct.pack("<I", len(data)) + data)
 
 
+def midi_file():
+    """A format 0 MIDI file: a piano arpeggio, a few seconds."""
+    def var(n):
+        out = [n & 0x7F]
+        n >>= 7
+        while n:
+            out.append((n & 0x7F) | 0x80)
+            n >>= 7
+        return bytes(reversed(out))
+    track = b"\x00\xC0\x00"
+    for note in (60, 64, 67, 72, 67, 64, 60, 55) * 3:
+        track += b"\x00" + bytes([0x90, note, 100]) + var(96) + bytes([0x80, note, 64])
+    track += b"\x00\xFF\x2F\x00"
+    return b"MThd" + struct.pack(">IHHH", 6, 0, 1, 96) + b"MTrk" + struct.pack(">I", len(track)) + track
+
+
+def nsf_file():
+    """An NES music file: a 6502 init that starts a pulse tone, and a play routine that returns."""
+    head = b"NESM\x1a\x01\x01\x01" + struct.pack("<HHH", 0x8000, 0x8000, 0x8020)
+    head += b"placeholder".ljust(32, b"\0") + b"chimera".ljust(32, b"\0") + b"none".ljust(32, b"\0")
+    head += struct.pack("<H", 16666) + bytes(8) + struct.pack("<H", 20000) + bytes([0, 0]) + bytes(4)
+    code = bytes([0xA9, 0x01, 0x8D, 0x15, 0x40, 0xA9, 0x9F, 0x8D, 0x00, 0x40, 0xA9, 0xFD, 0x8D, 0x02, 0x40,
+                  0xA9, 0x00, 0x8D, 0x03, 0x40, 0x60])
+    return head + code.ljust(0x20, b"\0") + b"\x60"
+
+
+def gbs_file():
+    """A Game Boy music file: init starts a square tone, play returns."""
+    head = b"GBS\x01\x01\x01" + struct.pack("<HHHH", 0x0400, 0x0400, 0x0420, 0xFFFE) + bytes([0, 0])
+    head += b"placeholder".ljust(32, b"\0") + b"chimera".ljust(32, b"\0") + b"none".ljust(32, b"\0")
+    code = bytes([0x3E, 0x80, 0xE0, 0x26, 0x3E, 0x77, 0xE0, 0x24, 0x3E, 0xFF, 0xE0, 0x25, 0x3E, 0x80, 0xE0, 0x11,
+                  0x3E, 0xF0, 0xE0, 0x12, 0x3E, 0x00, 0xE0, 0x13, 0x3E, 0x87, 0xE0, 0x14, 0xC9])
+    return head + code.ljust(0x20, b"\0") + b"\xC9"
+
+
 def sound_files():
     """The sounds and the music the engine's lists name: one tone each."""
     sounds = "[sound-main]\ntotal=100\n" + "".join('[sound-%d]\nfile="tone.wav"\n' % i for i in range(1, 101))
@@ -51,10 +86,20 @@ def sound_files():
     for kind, count in (("level", 30), ("world", 8), ("special", 5)):
         music += "".join('[%s-music-%d]\nfile="music.wav"\n' % (kind, i) for i in range(1, count + 1))
     return {"sounds.ini": sounds.encode(), "music.ini": music.encode(),
-            "sound/tone.wav": wav(440, 0.3), "music/music.wav": wav(220, 2.0)}
+            "sound/tone.wav": wav(440, 0.3), "music/music.wav": wav(220, 2.0),
+            "music/music.mid": midi_file(), "music/chip.nsf": nsf_file(), "music/chip.gbs": gbs_file()}
+
+
+def tune(ext):
+    """One of the test tunes, by its file extension."""
+    return {"wav": lambda: wav(220, 2.0), "mid": midi_file, "nsf": nsf_file, "gbs": gbs_file}[ext]()
 
 
 def main():
+    if sys.argv[1] == "--tune":
+        # make-placeholder-pack.py --tune <wav|mid|nsf|gbs> <out file>
+        open(sys.argv[3], "wb").write(tune(sys.argv[2]))
+        return
     run_native, out = sys.argv[1], sys.argv[2]
     work = sys.argv[3] if len(sys.argv) > 3 else tempfile.mkdtemp()
     intro = sys.argv[4] if len(sys.argv) > 4 else None

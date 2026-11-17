@@ -83,9 +83,11 @@ TheXTech's source at commit d963c731 (1.8-dev), not from its website.
 - **Sound** (2026-11-17, owner's decision: hold for it). The engine's mixer
   is SDL Mixer X, built from source into both builds with the codecs that
   need no other library (WAV, AIFF, VOC, Ogg Vorbis by stb_vorbis, MP3 and
-  FLAC by dr_libs, QOA), with no SIMD. No GPL or LGPL codec: MIDI (libADLMIDI,
-  libOPNMIDI), SPC/GBS (libgme), tracker music and Opus are not built, so a
-  pack that uses them plays nothing for those files: a follow-up. The core
+  FLAC by dr_libs, QOA), with no SIMD; then (same day, the owner's decision)
+  MIDI by libADLMIDI (GPL-3.0-or-later; the DOSBox and Nuked OPL3 emulators
+  and the embedded banks) and SPC/GBS/NSF and the rest by libgme
+  (LGPL-2.1-or-later; the Nuked YM2612), both from the engine's AudioCodecs
+  kit. Tracker music, Opus and libOPNMIDI are not built. The core
   takes the mixer's callback from the wrapped `SDL_OpenAudioDevice` and calls
   it for whole buffers (what the engine asked for: 512 frames of 32-bit
   float), keeping the frames a step does not take; a step takes 687 or 688.
@@ -162,3 +164,19 @@ The placeholder pack is one empty 64x64 picture per name, so:
 - The window icon load dereferences a null handle when the pack has no
   `graphics/ui/icon/thextech_32.png` (upstream, not patched here): every
   real pack has it.
+
+## 2026-11-17 - Export Save Data and the savedata slot
+
+The core's save export (`GetSaveDataFile*`) lists the files in the engine's
+save folder, `settings/gamesaves/` under the user folder in the machine's
+memory, each by its path from the user folder; miniBox's ready-made window
+writes them as a zip. The list is made when asked, in invisible memory, and
+points into the files' own paths. The savedata slot (any number of zips) puts
+such files back before the game starts; a file outside that folder is refused.
+Tested with saves given in the slot: listed with the same names and bytes in
+both builds, none listed without. Not tested: a save the engine itself writes.
+The engine writes one when an episode starts or a level is beaten on a world
+map, and I did not find a route through the title menu's episode list that
+starts the test world with the pad (the list took Start and Jump and stayed
+on its page); the export reads the engine's own files, so an engine-written
+save is listed the same way, but that is unproved.

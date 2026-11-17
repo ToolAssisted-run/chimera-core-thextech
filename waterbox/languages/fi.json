@@ -48,6 +48,9 @@
 		"property.player_mount": "Ajoneuvo, jolla pelaaja ratsastaa (0 ei mitään)",
 		"property.menu_mode": "Otsikkovalikon sivu (0 pääsivu, sitten moottorin omat numerot)",
 		"property.menu_cursor": "Otsikkovalikon valittu kohta",
-		"property.selected_episode": "Valikon luettelosta valittu jakso"
+		"property.selected_episode": "Valikon luettelosta valittu jakso",
+		"slot.savedata": "Tallennustiedot",
+		"slot.savedata.help": "Pelin eteneminen sellaisena kuin Vie tallennustiedot sen antoi: zipit moottorin tallennuksista omilla poluillaan (settings/gamesaves/...). Ne asetetaan paikoilleen ennen pelin alkua, joten peli löytää ne omikseen.",
+		"error.save_data_is_not_one_this": "%1 tiedostossa %2 ei ole tallennus, jonka tämä ydin ottaa: pelin tallennukset ovat kansiossa settings/gamesaves/."
 	}
 }

@@ -1,8 +1,8 @@
 {
   "package": "thextech",
-  "effectiveTerms": "GPL-3.0-or-later (TheXTech's, with this repository's patches and integration); the libraries' own licences",
+  "effectiveTerms": "GPL-3.0-or-later (TheXTech's, with this repository's patches and integration, and libADLMIDI); the libraries' own licences",
   "commercialUse": "allowed under the GPL: the source must go with the program",
-  "note": "The built core is TheXTech, the C++ port of Super Mario Bros. X (SMBX 1.3, by Andrew Spinks, Redigit), by Vitaly Novichkov and the TheXTech contributors, compiled from the submodule extern/TheXTech with this repository's patches/ applied (a modified copy of its source, under its licence; the corresponding source is this repository and the commit named below), with SDL 2, SDL Mixer X (WAV, Ogg Vorbis by stb_vorbis, MP3 and FLAC by dr_libs, QOA; no GPL or LGPL codec), FreeImageLite (with libpng and zlib), lz4, mbediso, the Moondust file library, IniProcessor, DirManager, fmt and miniz it carries. The package carries no game asset: the asset pack and the episodes are the project's, supplied by the user. No patch was sent to TheXTech.",
+  "note": "The built core is TheXTech, the C++ port of Super Mario Bros. X (SMBX 1.3, by Andrew Spinks, Redigit), by Vitaly Novichkov and the TheXTech contributors, compiled from the submodule extern/TheXTech with this repository's patches/ applied (a modified copy of its source, under its licence; the corresponding source is this repository and the commit named below), with SDL 2, SDL Mixer X (WAV, Ogg Vorbis by stb_vorbis, MP3 and FLAC by dr_libs, QOA, MIDI by libADLMIDI, SPC/GBS/NSF by libgme), FreeImageLite (with libpng and zlib), lz4, mbediso, the Moondust file library, IniProcessor, DirManager, fmt and miniz it carries. The package carries no game asset: the asset pack and the episodes are the project's, supplied by the user. No patch was sent to TheXTech.",
   "components": [
     {
       "name": "chimera-core-thextech (integration)",
@@ -106,6 +106,22 @@
       "url": "https://github.com/mackron/dr_libs",
       "commit": "{submodule:extern/TheXTech}",
       "file": "extern/TheXTech/3rdparty/SDL-Mixer-X/src/codecs/dr_libs/dr_mp3.h",
+      "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "libADLMIDI (in TheXTech, 3rdparty/AudioCodecs/libADLMIDI): MIDI sequencer and OPL3 synthesis, with the DOSBox and Nuked OPL3 emulators and the embedded instrument banks",
+      "license": "GPL-3.0-or-later (library: LGPL-2.1-or-later; the DOSBox emulator GPL-2.0-or-later, Nuked LGPL-2.1-or-later)",
+      "url": "https://github.com/Wohlstand/libADLMIDI",
+      "commit": "{submodule:extern/TheXTech}",
+      "file": "extern/TheXTech/3rdparty/AudioCodecs/libADLMIDI/LICENSE.txt",
+      "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "Game Music Emu / libgme (in TheXTech, 3rdparty/AudioCodecs/libgme): SPC, GBS, NSF, VGM and other game music, with the Nuked YM2612",
+      "license": "LGPL-2.1-or-later",
+      "url": "https://github.com/libgme/game-music-emu",
+      "commit": "{submodule:extern/TheXTech}",
+      "file": "extern/TheXTech/3rdparty/AudioCodecs/libgme/license.txt",
       "sourceUrl": "https://github.com/TheXTech/TheXTech/archive/{commit}.tar.gz"
     }
   ]

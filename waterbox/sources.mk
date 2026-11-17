@@ -105,16 +105,49 @@ LIBS_SRCS := $(3P)/IniProcessor/src/ini_processing.cpp $(3P)/IniProcessor/src/in
 MX := $(3P)/SDL-Mixer-X
 MX_C := $(addprefix $(MX)/src/,effect_position.c effects_internal.c effect_stereoreverse.c mixer.c music.c \
 	mixer_x_deprecated.c utils.c codecs/mp3utils.c codecs/music_wav.c codecs/load_aiff.c codecs/load_voc.c \
-	codecs/music_ogg_stb.c codecs/music_drmp3.c codecs/music_drflac.c codecs/music_qoa.c)
+	codecs/music_ogg_stb.c codecs/music_drmp3.c codecs/music_drflac.c codecs/music_qoa.c \
+	codecs/music_midi_adl.c codecs/music_gme.c)
 MX_DEFS := -DMUSIC_WAV -DMUSIC_OGG -DOGG_USE_STB -DMUSIC_MP3_DRMP3 -DMUSIC_FLAC_DRFLAC -DMUSIC_QOA -DHAVE_INTTYPES_H \
-	-DHAVE_SETENV -DHAVE_SINF -D_REENTRANT -D_USE_MATH_DEFINES -DDR_MP3_NO_SIMD=1 -DDR_FLAC_NO_SIMD=1
-MX_INCS := -I$(MX)/include -I$(MX)/src -I$(MX)/src/codecs -I$(INC_DIR)/SDL2
+	-DHAVE_SETENV -DHAVE_SINF -D_REENTRANT -D_USE_MATH_DEFINES -DDR_MP3_NO_SIMD=1 -DDR_FLAC_NO_SIMD=1 \
+	-DMUSIC_USE_MIDI -DMUSIC_MID_ADLMIDI -DADLMIDI_HAS_CHANNEL_ALLOC_MODE -DADLMIDI_HAS_GET_SONGS_COUNT \
+	-DADLMIDI_HAS_SELECT_SONG_NUM -DADLMIDI_HAS_SET_MODE_EMIDI -DMUSIC_GME -DGME_HAS_SET_AUTOLOAD_PLAYBACK_LIMIT \
+	-DGME_HAS_DISABLE_ECHO
+MX_INCS := -I$(MX)/include -I$(MX)/src -I$(MX)/src/codecs -I$(INC_DIR)/SDL2 -I$(3P)/AudioCodecs/libADLMIDI/include -I$(3P)/AudioCodecs/libgme/include
+
+
+# ---- MIDI and game music, from the engine's AudioCodecs kit (3rdparty/AudioCodecs):
+# libADLMIDI (GPL-3.0-or-later: a MIDI sequencer and OPL3 FM synthesis with
+# the DOSBox and Nuked emulators and the embedded instrument banks) plays
+# .mid files; libgme (LGPL-2.1-or-later: SPC, GBS, NSF and the other game
+# music formats, with the Nuked YM2612) plays .spc and .gbs. SDL Mixer X's own
+# glue (music_midi_adl.c, music_gme.c) joins them to the mixer.
+AC := $(3P)/AudioCodecs
+ADL := $(AC)/libADLMIDI
+GME := $(AC)/libgme
+ADL_CXX_NAMES := adlmidi adlmidi_load adlmidi_midiplay adlmidi_opl3 adlmidi_private adlmidi_sequencer inst_db \
+	chips/dosbox_opl2 chips/dosbox_opl3 chips/dosbox/dbopl chips/nuked_opl3 chips/nuked_opl3_fast \
+	chips/nuked_opl2 chips/nuked_cqm
+ADL_C_NAMES := wopl/wopl_file chips/nuked/nukedopl3 chips/nuked/nukedopl2 chips/nuked_fast/nukedopl3_fast \
+	chips/nuked_cqm/cqm models/model_ail models/model_apogee models/model_dmx models/model_generic \
+	models/model_hmi_sos models/model_msadlib models/model_oconnell models/model_win9x
+GME_CXX_NAMES := Ay_Apu Ay_Cpu Ay_Emu Blip_Buffer Classic_Emu Data_Reader Dual_Resampler Effects_Buffer Fir_Resampler \
+	Gb_Apu Gb_Cpu Gb_Oscs Gbs_Emu gme Gme_File Gym_Emu Hes_Apu Hes_Apu_Adpcm Hes_Cpu Hes_Emu Kss_Cpu Kss_Emu \
+	Kss_Scc_Apu M3u_Playlist Multi_Buffer Music_Emu Nes_Apu Nes_Cpu Nes_Fme7_Apu Nes_Namco_Apu Nes_Oscs \
+	Nes_Vrc6_Apu Nsfe_Emu Nsf_Emu Nes_Fds_Apu Nes_Vrc7_Apu Sap_Apu Sap_Cpu Sap_Emu Sms_Apu Snes_Spc Spc_Cpu \
+	Spc_Dsp Spc_Emu Spc_Filter Vgm_Emu Vgm_Emu_Impl Ym2413_Emu Ym2612_Nuked
+AC_CXX := $(addprefix $(ADL)/src/,$(addsuffix .cpp,$(ADL_CXX_NAMES))) $(addprefix $(GME)/src/,$(addsuffix .cpp,$(GME_CXX_NAMES)))
+AC_C := $(addprefix $(ADL)/src/,$(addsuffix .c,$(ADL_C_NAMES))) $(GME)/src/ext/emu2413.c
+AC_DEFS := -DENABLE_END_SILENCE_SKIPPING -DBWMIDI_DISABLE_XMI_SUPPORT -DADLMIDI_DISABLE_OPAL_EMULATOR \
+	-DADLMIDI_DISABLE_JAVA_EMULATOR -DADLMIDI_DISABLE_ESFMU_EMULATOR -DADLMIDI_DISABLE_MAME_OPL2_EMULATOR \
+	-DADLMIDI_DISABLE_YMFM_EMULATOR -DSPC_ISOLATED_ECHO_BUFFER -DSPC_MORE_ACCURACY -D_REENTRANT -D_USE_MATH_DEFINES \
+	-DHAVE_ZLIB_H -DBLARGG_LITTLE_ENDIAN=1 -DVGM_YM2612_NUKED
+AC_INCS := -I$(ADL)/include -I$(ADL)/src -I$(GME)/include -I$(GME)/src -I$(FI)/Source/3rdParty/ZLib
 
 # the C files of the tree that are not SDL's: the libraries above, miniz (the
 # core reads its zips with it) and the PGE file library's UTF converter
 XT_C_SRCS := $(FI_ZLIB) $(FI_PNG) $(LZ4_SRCS) $(MBED_SRCS) $(3P)/PGE_File_Formats/src/ConvertUTF_PGEFF.c \
 	$(XT)/lib/miniz/src/miniz.c $(XT)/lib/miniz/src/miniz_tdef.c $(XT)/lib/miniz/src/miniz_tinfl.c \
-	$(XT)/lib/miniz/src/miniz_zip.c $(MX_C)
+	$(XT)/lib/miniz/src/miniz_zip.c $(MX_C) $(AC_C)
 
 # ---- the engine: upstream's CMakeLists.txt THEXTECH_SRC, in the build the
 # core wants: the SDL 2 port with SDL's renderer (no OpenGL), the Luna
@@ -123,7 +156,7 @@ XT_C_SRCS := $(FI_ZLIB) $(FI_PNG) $(LZ4_SRCS) $(MBED_SRCS) $(3P)/PGE_File_Format
 XT_NAMES := $(shell cat xt-sources.txt)
 XT_SRCS := $(addprefix $(XT)/,$(XT_NAMES))
 # every C++ file of the tree
-XT_CXX_ALL := $(XT_SRCS) $(PGEFL_SRCS) $(LIBS_SRCS) $(FI_CXX)
+XT_CXX_ALL := $(XT_SRCS) $(PGEFL_SRCS) $(LIBS_SRCS) $(FI_CXX) $(AC_CXX)
 
 # As upstream's CMake configures it for the SDL 2 port, with:
 #   CORE_EVERYTHING_SDL   the SDL 2 window, renderer, events and controls

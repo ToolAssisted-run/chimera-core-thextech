@@ -48,6 +48,9 @@
 		"property.player_mount": "A jármű, amelyen a játékos ül (0 nincs)",
 		"property.menu_mode": "A címmenü oldala (0 a főoldal, aztán a motor saját számai)",
 		"property.menu_cursor": "A címmenü kijelölt eleme",
-		"property.selected_episode": "A menü listájában kijelölt epizód"
+		"property.selected_episode": "A menü listájában kijelölt epizód",
+		"slot.savedata": "Mentési adatok",
+		"slot.savedata.help": "A játék előrehaladása, ahogy a Mentési adatok exportálása adta: zipek a motor mentéseivel a saját útvonalukon (settings/gamesaves/...). A játék indulása előtt a helyükre kerülnek, így a játék a sajátjaiként találja meg őket.",
+		"error.save_data_is_not_one_this": "A(z) %2 fájlban lévő %1 nem olyan mentés, amelyet ez a mag elfogad: a játék mentései a settings/gamesaves/ alatt vannak."
 	}
 }

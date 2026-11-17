@@ -48,6 +48,9 @@
 		"property.player_mount": "Oyuncunun bindiği araç (0 yok)",
 		"property.menu_mode": "Başlık menüsünün sayfası (0 ana sayfa, sonra motorun kendi numaraları)",
 		"property.menu_cursor": "Başlık menüsünde seçili öğe",
-		"property.selected_episode": "Menü listesinde seçili bölüm"
+		"property.selected_episode": "Menü listesinde seçili bölüm",
+		"slot.savedata": "Kayıt verisi",
+		"slot.savedata.help": "Oyunun ilerlemesi, Kayıt verisini dışa aktar'ın verdiği gibi: motorun kayıtlarının kendi yollarıyla zip dosyaları (settings/gamesaves/...). Oyun başlamadan önce yerine konur, böylece oyun onları kendi kayıtları olarak bulur.",
+		"error.save_data_is_not_one_this": "%2 içindeki %1, bu çekirdeğin kabul ettiği bir kayıt verisi değil: oyunun kayıtları settings/gamesaves/ altındadır."
 	}
 }

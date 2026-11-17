@@ -36,18 +36,27 @@ Settings (all part of the project, as the game reads them): language,
 compatibility (modern, classic, vanilla SMBX 1.3), random seed, and
 "start in level" - a level to start in instead of the title menu.
 
+## Sound
+
+The engine's own mixer (SDL Mixer X) plays the pack's sound effects and music,
+mixed into the core's audio, and what it plays is part of the checks (native =
+sandbox). Built in: WAV, AIFF, VOC, Ogg Vorbis, MP3, FLAC and QOA; MIDI (by
+libADLMIDI, OPL3 synthesis with the embedded instrument banks); and the game
+music formats SPC, GBS, NSF, VGM and others (libgme). Not built: tracker
+music (MOD, XM, IT...) and Opus.
+
+## Save data
+
+Export Save Data (the core's own window, from miniBox's kit) lists the engine's
+game saves, which it keeps in its save folder in the machine's memory, under
+their paths (`settings/gamesaves/...`), as a zip. The project's `savedata` slot
+takes such zips back: they are put in place before the game starts.
+
 ## What is not there yet
 
-- **Some music formats.** The engine's own mixer (SDL Mixer X) plays the
-  pack's sound effects and music, mixed into the core's audio, and what
-  it plays is part of the checks (native = sandbox). WAV, AIFF, VOC, Ogg
-  Vorbis, MP3, FLAC and QOA are built in. MIDI, SPC/GBS (game music
-  emulators), tracker music and Opus are not yet: a pack that uses them
-  plays no music for those files.
 - **The mouse, the keyboard's other keys and the engine's own gamepad
   screens.** The core gives the engine two pads (ten controls each); the
   title menu and every level answer them.
-- **Export Save Data** gives nothing yet.
 - It runs on x86-64 only (Linux, Windows, Intel Mac); game cores have no
   aarch64 build.
 

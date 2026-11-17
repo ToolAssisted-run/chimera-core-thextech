@@ -37,6 +37,15 @@ $(B)/sdl/%.o: $(SDL)/%.c $(INC_DIR)/SDL2/.stamp $(B)/flags
 # builds and on every CPU)
 $(B)/sdl/src/audio/SDL_audiotypecvt.o: SDL_CFLAGS += -U__SSE2__
 
+# libADLMIDI and libgme: their own defines and include paths
+$(B)/xtc/3rdparty/AudioCodecs/%.o: $(XT)/3rdparty/AudioCodecs/%.c $(B)/flags
+	@mkdir -p $(dir $@)
+	gcc $(LIB_CFLAGS) $(AC_DEFS) $(AC_INCS) -c -o $@ $<
+
+$(B)/xt/3rdparty/AudioCodecs/%.o: $(XT)/3rdparty/AudioCodecs/%.cpp $(PRE)
+	@mkdir -p $(dir $@)
+	g++ $(XT_CXXFLAGS) $(AC_DEFS) $(AC_INCS) -c -o $@ $<
+
 $(B)/xtc/%.o: $(XT)/%.c $(B)/flags
 	@mkdir -p $(dir $@)
 	gcc $(LIB_CFLAGS) -c -o $@ $<

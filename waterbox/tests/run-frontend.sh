@@ -116,6 +116,24 @@ else
 	report "refusal" FAIL "a project with no pack: $(head -2 "$work/nopack.new.log" | tr '\n' ' ' | cut -c1-200)"
 fi
 
+# Export Save Data through Chimera: a project with a save in its savedata slot
+# gives it back, by its path and bytes, from chimera-run's export
+mkdir -p "$work/sd"
+cp "$work/pack.zip" "$work/episodes.zip" "$work/sd/"
+python3 -I -c "
+import zipfile
+with zipfile.ZipFile('$work/sd/saves.zip', 'w') as z:
+    z.writestr('settings/gamesaves/placeholder/Test World/save1.savx', b'SAV placeholder save 0123456789')
+"
+"$crun" --new-project "$work/sd/t.chimeraProject" "$pkg" --movie "$work/route.log" --settings "$settings" \
+	--file "pack=$work/sd/pack.zip" --file "episodes=$work/sd/episodes.zip" --file "savedata=$work/sd/saves.zip" > "$work/sd.new.log" 2>&1
+( cd "$work" && "$crun" --project "$work/sd/t.chimeraProject" "$pkg" --frames 20 --export-savedata "$work/sd/out" > "$work/sd.log" 2>&1 )
+if [ "$(cat "$work/sd/out/settings/gamesaves/placeholder/Test World/save1.savx" 2>/dev/null)" = "SAV placeholder save 0123456789" ]; then
+	report "savedata" PASS "a save given in the project's savedata slot is exported by Chimera under its own path, with its bytes"
+else
+	report "savedata" FAIL "no exported save: $(tail -1 "$work/sd.log")"
+fi
+
 # ---------------------------------------------------------------- the window
 chimera_exe="$chimera_root/build/meson-linux/source/ui/chimera"
 if [ ! -x "$chimera_exe" ]; then

@@ -48,6 +48,9 @@
 		"property.player_mount": "玩家所騎乘的載具（0 無）",
 		"property.menu_mode": "標題選單的頁面（0 為主頁面，之後是引擎自己的編號）",
 		"property.menu_cursor": "標題選單中選中的項目",
-		"property.selected_episode": "選單清單中選中的章節"
+		"property.selected_episode": "選單清單中選中的章節",
+		"slot.savedata": "存檔資料",
+		"slot.savedata.help": "遊戲進度，即「匯出存檔資料」給出的內容：引擎存檔的 zip，保留各自的路徑（settings/gamesaves/...）。它們會在遊戲開始前放到位，因此遊戲會把它們當作自己的存檔找到。",
+		"error.save_data_is_not_one_this": "%2 中的 %1 不是此核心接受的存檔資料：遊戲的存檔位於 settings/gamesaves/ 之下。"
 	}
 }

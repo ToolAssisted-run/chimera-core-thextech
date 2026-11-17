@@ -27,6 +27,11 @@
 #   sound        the pack's music and the level's effects reach the audio (SDL
 #                Mixer X, mixed by the core); a pack with no lists is silent;
 #                the sound is part of the equivalence digest
+#   music        a WAV, a MIDI (libADLMIDI), an NES (libgme) and a Game Boy
+#                (libgme) tune each play, native = sandbox; a pack without
+#                its MIDI file is silent
+#   save data    the savedata slot's saves are listed by Export Save Data with
+#                their paths and bytes, native = sandbox; refusals
 #   input        Right held moves Player 1; without it Player 1 stays
 #   pokes        Player 1's position written before a step is the game's
 #   settings     startLevel picks the level: another level plays another
@@ -172,6 +177,92 @@ if [ "$loud" -gt 0 ] && [ "$quiet" = 0 ] && [ "$(value "$work/g.snd" audioHash)"
 else
 	fail "sound: $loud non-zero bytes with the lists, $quiet without"
 fi
+
+# music formats: Slope test.lvl plays a tune of its own, a file in its own
+# folder; the tests give it a WAV, a MIDI file (libADLMIDI), an NES music
+# file and a Game Boy music file (libgme) in that place, in a copy of the
+# level, with the sound effects of the pack taken out so that only the tune
+# is heard; native = sandbox on each; and the same level with its tune file
+# taken out plays nothing
+python3 -I -c "
+import sys, zipfile
+src = zipfile.ZipFile(sys.argv[1])
+with zipfile.ZipFile(sys.argv[2], 'w') as out:
+    for i in src.infolist():
+        if i.filename != 'sound/tone.wav':
+            out.writestr(i, src.read(i.filename))
+" "$work/pack.zip" "$work/nosfx.zip"
+tuneset() { # tuneset <ext> [missing]: the episodes zip with a copy of the level that plays tune.<ext>
+	python3 -I -c "
+import subprocess, sys, zipfile
+ext, missing = sys.argv[3], len(sys.argv) > 4
+src = zipfile.ZipFile(sys.argv[1])
+level = src.read('worlds/Slope test.lvl').replace(b'Charles Ray - Hit the road jack - loop-Nineko.vgz', ('tune.' + ext).encode())
+tune = subprocess.run(['python3', '-I', sys.argv[2], '--tune', ext, '/dev/stdout'], capture_output=True, check=True).stdout
+with zipfile.ZipFile(sys.argv[1] + '.' + ext + ('.missing' if missing else '') + '.zip', 'w') as out:
+    for i in src.infolist():
+        out.writestr(i, src.read(i.filename))
+    out.writestr('worlds/Tune test.lvl', level)
+    if not missing:
+        out.writestr('worlds/Slope test/tune.' + ext, tune)
+" "$work/episodes.zip" "$here/tests/make-placeholder-pack.py" "$1" ${2:+missing}
+}
+nonzero() { python3 -I -c "import sys; print(sum(1 for b in open(sys.argv[1], 'rb').read() if b))" "$1"; }
+for ext in wav mid nsf gbs; do
+	tuneset "$ext"
+	mk "tune-$ext" '{"startLevel": "Tune test.lvl"}' "$work/nosfx.zip"
+	cp "$work/episodes.zip.$ext.zip" "$work/tune-$ext/episodes.zip"
+	"$native" "$work/tune-$ext" --frames 400 --audio "$work/tune-$ext.pcm" > "$work/tune-$ext.n" 2>/dev/null || true
+	"$wbx" "$core" "$work/tune-$ext" --frames 400 > "$work/tune-$ext.w" 2>/dev/null || true
+	played="$(nonzero "$work/tune-$ext.pcm")"
+	if [ "$played" -gt 0 ]; then
+		same "music $ext" "$work/tune-$ext.w" "$work/tune-$ext.n" "a $ext tune plays ($played non-zero sample bytes in 400 steps); native = sandbox"
+	else
+		fail "music $ext: a $ext tune plays nothing"
+	fi
+done
+tuneset mid missing
+mk tune-nomid '{"startLevel": "Tune test.lvl"}' "$work/nosfx.zip"
+cp "$work/episodes.zip.mid.missing.zip" "$work/tune-nomid/episodes.zip"
+"$native" "$work/tune-nomid" --frames 400 --audio "$work/tune-nomid.pcm" > /dev/null 2>&1 || true
+if [ "$(nonzero "$work/tune-nomid.pcm")" = 0 ]; then
+	pass "music mid: the same level with its MIDI file taken out plays nothing"
+else
+	fail "music mid: a level without its MIDI file still plays sound"
+fi
+
+# Save data: the engine's game saves are what Export Save Data lists, by the
+# path they have in its save folder. A save is given to a project in the
+# savedata slot (a zip of the saves under their paths), the core lists it
+# with the same name and bytes in both builds, and a project without one lists
+# none; a zip with a file outside the save folder is refused.
+python3 -I -c "
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], 'w') as z:
+    z.writestr('settings/gamesaves/placeholder/Test World/save1.savx', b'SAV placeholder save 0123456789')
+    z.writestr('settings/gamesaves/placeholder/Test World/save2.savx', b'second')
+with zipfile.ZipFile(sys.argv[2], 'w') as z:
+    z.writestr('thextech.ini', b'[Main]')
+" "$work/saves.zip" "$work/badsaves.zip"
+mk sd '{"startLevel": "Slope test.lvl"}'
+cp "$work/saves.zip" "$work/sd/saves.zip"
+printf '{"pack":["pack.zip"],"episodes":["episodes.zip"],"savedata":["saves.zip"]}' > "$work/sd/slots"
+mkdir -p "$work/sd-out.n" "$work/sd-out.w"
+"$native" "$work/sd" --frames 60 --savedata-out "$work/sd-out.n" > "$work/sd.n" 2>/dev/null || true
+"$wbx" "$core" "$work/sd" --frames 60 --savedata-out "$work/sd-out.w" > "$work/sd.w" 2>/dev/null || true
+"$native" "$work/g" --frames 60 --savedata-out "$work/sd-out.n" > "$work/sd0.n" 2>/dev/null || true
+mk sdbad '{"startLevel": "Slope test.lvl"}'
+cp "$work/badsaves.zip" "$work/sdbad/saves.zip"
+printf '{"pack":["pack.zip"],"episodes":["episodes.zip"],"savedata":["saves.zip"]}' > "$work/sdbad/slots"
+if [ "$(grep -c '^savedata\[' "$work/sd.n")" = 2 ] && grep -q '^savedata\[settings/gamesaves/placeholder/Test World/save1.savx\]=31$' "$work/sd.n" &&
+   [ "$(grep -c '^savedata\[' "$work/sd0.n")" = 0 ] &&
+   cmp -s "$work/sd-out.n/settings/gamesaves/placeholder/Test World/save1.savx" "$work/sd-out.w/settings/gamesaves/placeholder/Test World/save1.savx" &&
+   [ "$(cat "$work/sd-out.w/settings/gamesaves/placeholder/Test World/save2.savx")" = second ]; then
+	same "save data" "$work/sd.w" "$work/sd.n" "two saves given in the savedata slot are listed by their paths and bytes, native = sandbox; a project with none lists none"
+else
+	fail "save data: listed $(grep -c '^savedata\[' "$work/sd.n") (want 2), without $(grep -c '^savedata\[' "$work/sd0.n")"
+fi
+refuse sdbad "error.save_data_is_not_one_this" "a savedata zip with a file outside the save folder"
 
 # Right held from step 100: Player 1's X moves; without, it stays
 "$native" "$work/g" --frames 260 --trace "$work/still.t" --trace-props "$props" > /dev/null 2>&1 || true

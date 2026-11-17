@@ -48,6 +48,9 @@
 		"property.player_mount": "Vozidlo, na kterém hráč jede (0 žádné)",
 		"property.menu_mode": "Stránka úvodní nabídky (0 hlavní, pak vlastní čísla enginu)",
 		"property.menu_cursor": "Vybraná položka úvodní nabídky",
-		"property.selected_episode": "Epizoda vybraná v seznamu nabídky"
+		"property.selected_episode": "Epizoda vybraná v seznamu nabídky",
+		"slot.savedata": "Data uložené hry",
+		"slot.savedata.help": "Postup hry, jak jej dalo Exportovat data uložené hry: zipy s uloženými hrami enginu pod jejich vlastními cestami (settings/gamesaves/...). Před spuštěním hry se uloží na místo, takže je hra najde jako vlastní.",
+		"error.save_data_is_not_one_this": "%1 v %2 není uložená hra, kterou toto jádro přijímá: uložené hry jsou v settings/gamesaves/."
 	}
 }

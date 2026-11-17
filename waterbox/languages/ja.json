@@ -48,6 +48,9 @@
 		"property.player_mount": "プレイヤーが乗っている乗り物（0 なし）",
 		"property.menu_mode": "タイトルメニューのページ（0 がメインページ、以降はエンジン独自の番号）",
 		"property.menu_cursor": "タイトルメニューで選択中の項目",
-		"property.selected_episode": "メニューのリストで選択中のエピソード"
+		"property.selected_episode": "メニューのリストで選択中のエピソード",
+		"slot.savedata": "セーブデータ",
+		"slot.savedata.help": "「セーブデータをエクスポート」で出力したゲームの進行状況です。エンジンのセーブを、それぞれのパス（settings/gamesaves/...）のまま入れた zip を指定します。ゲームの開始前に所定の場所に置かれるため、ゲームは自分のセーブとして見つけます。",
+		"error.save_data_is_not_one_this": "%2 の中の %1 は、このコアが受け付けるセーブデータではありません。ゲームのセーブは settings/gamesaves/ の下にあります。"
 	}
 }

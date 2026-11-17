@@ -48,6 +48,9 @@
 		"property.player_mount": "玩家所骑乘的载具（0 无）",
 		"property.menu_mode": "标题菜单的页面（0 为主页面，之后是引擎自己的编号）",
 		"property.menu_cursor": "标题菜单中选中的项目",
-		"property.selected_episode": "菜单列表中选中的章节"
+		"property.selected_episode": "菜单列表中选中的章节",
+		"slot.savedata": "存档数据",
+		"slot.savedata.help": "游戏进度，即“导出存档数据”给出的内容：引擎存档的 zip，保留各自的路径（settings/gamesaves/...）。它们会在游戏开始前放到位，因此游戏会把它们当作自己的存档找到。",
+		"error.save_data_is_not_one_this": "%2 中的 %1 不是此核心接受的存档数据：游戏的存档位于 settings/gamesaves/ 下。"
 	}
 }
