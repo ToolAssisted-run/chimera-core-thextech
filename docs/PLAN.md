@@ -80,10 +80,24 @@ TheXTech's source at commit d963c731 (1.8-dev), not from its website.
   required) and the episodes another (`episodes`, any number of zips). This
   needs no new declaration in Chimera: the Retro Engine core takes mods the
   same way.
-- **No sound yet.** The engine's mixer is SDL_mixer_X with AudioCodecs;
-  building that for the guest is a task of its own. The engine's stub mixer
-  (its own `mixer_null.cpp`) fails to open, so the engine runs with its
-  sound off. Everything else here is independent of it.
+- **Sound** (2026-11-17, owner's decision: hold for it). The engine's mixer
+  is SDL Mixer X, built from source into both builds with the codecs that
+  need no other library (WAV, AIFF, VOC, Ogg Vorbis by stb_vorbis, MP3 and
+  FLAC by dr_libs, QOA), with no SIMD. No GPL or LGPL codec: MIDI (libADLMIDI,
+  libOPNMIDI), SPC/GBS (libgme), tracker music and Opus are not built, so a
+  pack that uses them plays nothing for those files: a follow-up. The core
+  takes the mixer's callback from the wrapped `SDL_OpenAudioDevice` and calls
+  it for whole buffers (what the engine asked for: 512 frames of 32-bit
+  float), keeping the frames a step does not take; a step takes 687 or 688.
+  Calling it once for a step's length, which is more than a buffer, overran a
+  buffer in the mixer and corrupted the heap. SDL's audio driver is the dummy
+  one; SDL's own converters are the scalar ones (the SSE2 ones are chosen by
+  asking the CPU, which the build answers no to).
+- **The ISO form of a pack** (2026-11-17, owner's decision). A pack slot file
+  that has an ISO 9660 signature is not unzipped: it is kept in sealed
+  memory, served in place as `/xt/iso/pack.iso`, and given to the engine as
+  `-c @/xt/iso/pack.iso:/`, which the engine mounts with its own archive
+  code. Not tried: there is no ISO tool in the test container.
 
 ## Measured (placeholder pack and the engine's test levels)
 
