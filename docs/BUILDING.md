@@ -4,6 +4,8 @@
 
 - Linux x86-64 (Ubuntu 24.04), GCC and G++ 13, GNU make, Python 3, `strace`
   (optional: the "disk" test says SKIP without it).
+- `genisoimage` for the test of the ISO form of a pack (optional: that test
+  says SKIP without it).
 - A Chimera checkout, for miniBox (its host library and guest toolchain) and
   the contract tests: `git clone https://github.com/ToolAssisted-run/chimera`.
 - miniBox built with the C++ guest toolchain:

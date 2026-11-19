@@ -30,6 +30,8 @@
 #   music        a WAV, a MIDI (libADLMIDI), an NES (libgme) and a Game Boy
 #                (libgme) tune each play, native = sandbox; a pack without
 #                its MIDI file is silent
+#   iso pack     the pack as the engine's ISO form plays what the zip plays,
+#                native = sandbox (needs genisoimage)
 #   save data    the savedata slot's saves are listed by Export Save Data with
 #                their paths and bytes, native = sandbox; refusals
 #   input        Right held moves Player 1; without it Player 1 stays
@@ -229,6 +231,28 @@ if [ "$(nonzero "$work/tune-nomid.pcm")" = 0 ]; then
 	pass "music mid: the same level with its MIDI file taken out plays nothing"
 else
 	fail "music mid: a level without its MIDI file still plays sound"
+fi
+
+# The ISO form of a pack: the placeholder pack as an ISO 9660 image with Joliet
+# names and the _meta.ini that declares a pack to the engine, given in the pack
+# slot. The engine mounts it itself and plays the sound test's level and route
+# as it does from the zip: the same pictures, sound and memory, native = sandbox
+if command -v genisoimage > /dev/null 2>&1; then
+	rm -rf "$work/isodir" && mkdir -p "$work/isodir"
+	python3 -I -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$work/pack.zip" "$work/isodir"
+	printf '[content]\nengine = "TheXTech"\nplatform = "main"\npack-id = "placeholder"\n' > "$work/isodir/_meta.ini"
+	genisoimage -quiet -J -joliet-long -o "$work/pack.iso" "$work/isodir"
+	mkdir -p "$work/iso"
+	cp "$work/pack.iso" "$work/iso/pack.iso"
+	cp "$work/episodes.zip" "$work/iso/episodes.zip"
+	printf '{"pack":["pack.iso"],"episodes":["episodes.zip"]}' > "$work/iso/slots"
+	printf '{"startLevel": "Slope test.lvl"}' > "$work/iso/settings"
+	"$native" "$work/iso" --frames 400 $route > "$work/iso.n" 2>/dev/null || true
+	"$wbx" "$core" "$work/iso" --frames 400 $route > "$work/iso.w" 2>/dev/null || true
+	same "iso pack" "$work/iso.n" "$work/g.snd" "the pack as an ISO image ($(wc -c < "$work/pack.iso") bytes) plays what the zip plays: 400 steps' pictures, sound and memory"
+	same "iso pack" "$work/iso.w" "$work/iso.n" "the ISO pack, native = sandbox"
+else
+	echo "SKIP iso pack: genisoimage is not installed"
 fi
 
 # Save data: the engine's game saves are what Export Save Data lists, by the

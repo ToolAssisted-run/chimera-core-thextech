@@ -73,7 +73,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends meson ninja-build build-essential cmake pkg-config python3 libgl1-mesa-dev libegl-dev libx11-dev libxext-dev libasound2-dev python3-pip
+          sudo apt-get install -y --no-install-recommends meson ninja-build build-essential cmake pkg-config python3 libgl1-mesa-dev libegl-dev libx11-dev libxext-dev libasound2-dev python3-pip genisoimage
 
       - name: Cache Qt
         uses: actions/cache@v4
@@ -130,7 +130,10 @@ jobs:
       - name: Publish the core package
         uses: actions/upload-artifact@v7
         with:
-          name: thextech-${{ github.sha }}-${{ matrix.arch }}
+          # one CPU, so one artifact named without it, as an x86_64-only core's is:
+          # given `arches`, Chimera's publish step looks for a folder per CPU,
+          # and a download that matches one artifact makes none
+          name: thextech-${{ github.sha }}
           path: chimera-checkout/build/Cores/thextech.chimeraCore
           if-no-files-found: error
 
@@ -158,4 +161,3 @@ jobs:
       core-id: thextech
       artifact: thextech-${{ github.sha }}
       package: thextech.chimeraCore
-      arches: x86_64

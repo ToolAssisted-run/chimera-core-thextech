@@ -99,7 +99,7 @@ TheXTech's source at commit d963c731 (1.8-dev), not from its website.
   that has an ISO 9660 signature is not unzipped: it is kept in sealed
   memory, served in place as `/xt/iso/pack.iso`, and given to the engine as
   `-c @/xt/iso/pack.iso:/`, which the engine mounts with its own archive
-  code. Not tried: there is no ISO tool in the test container.
+  code. Tried on 2026-11-19 (the last entry).
 
 ## Measured (placeholder pack and the engine's test levels)
 
@@ -180,3 +180,30 @@ map, and I did not find a route through the title menu's episode list that
 starts the test world with the pad (the list took Start and Jump and stayed
 on its page); the export reads the engine's own files, so an engine-written
 save is listed the same way, but that is unproved.
+
+## 2026-11-19 - Published, and the ISO form of a pack tested
+
+The owner asked for the core to be published once Chimera's core tools had
+moved into the cores. Before the first push it was built and tested again
+against Chimera's main of that day (53341840, miniBox 3a483f3), with every step
+of this repository's CI run as GitHub runs it, in an Ubuntu 24.04 container on
+jaffanator01 (load about 240): run-gate.sh 27 passed, 0 failed, 1 skipped (the
+real pack); run-frontend.sh 6 of 6; Chimera's package checks 26 passed, 0
+failed. Export Save Data, opened as Chimera's window opens it, listed the save
+a project gave in its savedata slot and wrote it out with its 31 bytes.
+
+- **The ISO form of a pack is tested** now that the test container has
+  genisoimage (CI installs it too). The test makes the placeholder pack into
+  an ISO 9660 image with Joliet names, the names the engine's ISO reader
+  (mbediso) looks up, and the `_meta.ini` that declares a pack to the engine
+  (`engine = "TheXTech"`, `platform = "main"`, its pack id). Given in the pack
+  slot, it plays the sound test's 400 steps with the same pictures, sound and
+  memory as the zip, native = sandbox (an image of 872,448 bytes). Seen to
+  fail: the same image made from the pack with its sound and music lists
+  taken out gives another sound digest.
+- **The publish step.** The workflow uploaded the package as
+  `thextech-<commit>-x86_64` and named its one CPU to the publish step. Given
+  a CPU, that step looks for a folder per CPU, and a download that matches one
+  artifact makes none: the Sonic 3 A.I.R. core's first nightly failed that
+  way. It now uploads `thextech-<commit>` and names no CPU, as the other
+  x86_64-only cores do.
