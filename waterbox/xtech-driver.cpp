@@ -31,6 +31,7 @@
 #include <string.h>
 
 #include <SDL2/SDL.h>
+#include <emulibc.h>
 
 #include "coro.h"
 #include "xtech-driver.h"
@@ -75,7 +76,6 @@ struct Driver
 	int16_t audio_ring[(XT_AUDIO_CHUNK_MAX + XT_AUDIO_MAX_SAMPLES) * 2];
 	int audio_ring_frames;
 
-	uint32_t video[XT_VIDEO_MAX_WIDTH * XT_VIDEO_MAX_HEIGHT];
 	int video_w, video_h;
 
 	char *argv[32];
@@ -83,6 +83,13 @@ struct Driver
 };
 
 Driver g;
+
+/* The picture handed out is in no savestate: a Turbo seek runs steps without
+ * reading it back, and a state stored on the way must be the same bytes as one
+ * stored after the same steps read. Every step read copies the whole window
+ * again and nothing reads it back, so it is only output. Its size stays in the
+ * state and is worked out on every step. */
+ECL_INVISIBLE uint32_t g_video[XT_VIDEO_MAX_WIDTH * XT_VIDEO_MAX_HEIGHT];
 
 void co_main(void)
 {
@@ -152,17 +159,40 @@ void build_argv(void)
 	g.argv[n] = NULL;
 }
 
-/* the picture, as the engine's SDL renderer drew it into its window */
+/* the picture, as the engine's SDL renderer drew it into its window. What
+ * the step drew goes into the window whether the picture is read or not, so
+ * that SDL's renderer, its queue of drawing commands and the memory they use
+ * are the same in Turbo as in play. The picture is read from the window's
+ * surface directly: SDL_RenderReadPixels takes and gives back memory, which a
+ * step not read would not, and the states would differ. */
 void read_screen(int render)
 {
 	SDL_Renderer *r = xtech_sdl_renderer();
 	int w = 0, h = 0;
-	if (!r || SDL_GetRendererOutputSize(r, &w, &h) != 0) return;
+	if (!r) return;
+	SDL_RenderFlush(r);
+	if (SDL_GetRendererOutputSize(r, &w, &h) != 0) return;
 	if (w <= 0 || h <= 0 || w > XT_VIDEO_MAX_WIDTH || h > XT_VIDEO_MAX_HEIGHT) return;
 	g.video_w = w;
 	g.video_h = h;
 	if (!render) return;
-	SDL_RenderReadPixels(r, NULL, SDL_PIXELFORMAT_ARGB8888, g.video, w * 4);
+	SDL_Window *win = SDL_RenderGetWindow(r);
+	SDL_Surface *s = win ? SDL_GetWindowSurface(win) : NULL;
+	if (!s || !s->pixels || s->format->BytesPerPixel != 4) return;
+	if (s->w < w) w = s->w;
+	if (s->h < h) h = s->h;
+	const SDL_PixelFormat *f = s->format;
+	for (int y = 0; y < h; y++)
+	{
+		const uint8_t *row = (const uint8_t *)s->pixels + (size_t)y * s->pitch;
+		uint32_t *out = g_video + (size_t)y * g.video_w;
+		for (int x = 0; x < w; x++)
+		{
+			uint32_t px;
+			memcpy(&px, row + (size_t)x * 4, 4);
+			out[x] = 0xFF000000u | ((px & f->Rmask) >> f->Rshift) << 16 | ((px & f->Gmask) >> f->Gshift) << 8 | (px & f->Bmask) >> f->Bshift;
+		}
+	}
 }
 
 } // namespace
@@ -216,7 +246,7 @@ void gamestate_to_game(void);
 
 int xtechdrv_init(char *err, int errsize)
 {
-	for (int i = 0; i < XT_VIDEO_MAX_WIDTH * XT_VIDEO_MAX_HEIGHT; i++) g.video[i] = 0xFF000000u;
+	for (int i = 0; i < XT_VIDEO_MAX_WIDTH * XT_VIDEO_MAX_HEIGHT; i++) g_video[i] = 0xFF000000u;
 	xtech_settings_read(&g.settings);
 	g.video_w = 800;
 	g.video_h = 600;
@@ -303,7 +333,7 @@ const uint32_t *xtechdrv_video(int *w, int *h)
 {
 	*w = g.video_w;
 	*h = g.video_h;
-	return g.video;
+	return g_video;
 }
 
 const int16_t *xtechdrv_audio(int *samples)

@@ -207,3 +207,38 @@ a project gave in its savedata slot and wrote it out with its 31 bytes.
   artifact makes none: the Sonic 3 A.I.R. core's first nightly failed that
   way. It now uploads `thextech-<commit>` and names no CPU, as the other
   x86_64-only cores do.
+
+## 2026-12-11: the picture handed out is in no state (Chimera's turbo states check)
+
+Chimera's Turbo seek runs steps without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way. A state stored on
+such a step must be the same bytes as one stored after the same steps drawn,
+and was far from it: on the test level, Chimera's check found 12.7 MB
+different in about 640 places, and the page map too. Three things differed:
+
+- the picture handed out (`g.video`), in the driver's `g`;
+- SDL's renderer: the core's `SDL_RenderPresent` ends the step and never
+  reaches SDL's, so what the engine drew stayed in SDL's queue of drawing
+  commands until `SDL_RenderReadPixels`, which runs only on a step read,
+  drew it; in Turbo the queue grew;
+- the heap, with it: the game's later allocations were at other addresses
+  (pointers in the engine's options, among others).
+
+Now the queue is drawn into the window at the end of every step, read or not
+(`SDL_RenderFlush`); the picture is copied from the window's surface
+directly on a step read (not with `SDL_RenderReadPixels`, which takes and
+gives back memory), and is `g_video`, in no state (`ECL_INVISIBLE`). Every
+step read copies the whole window again and nothing reads the copy back, so
+it is only output. Its size stays in the state and is worked out on every
+step, as before. Drawing the queue on every step costs little: it was drawn
+anyway at the next step read.
+
+The owner decided that every core's test script runs Chimera's check for
+this (user-decided, 2026-12-10): `run-frontend.sh`'s `engine:turbo-states`
+plays the route's project on the placeholder pack and the engine's test
+level, as CI does, and compares the states at steps 100, 200 and 300 stored
+drawn and not drawn (`chimera-run --check-turbo-states`, about 17 seconds
+for its 4 runs). The placeholder pack's pictures are transparent, but the
+picture still changes from step to step (3.7 MB of it differed before the
+change). With `g_video` put back into the state, broken on purpose, the
+check failed and named `g_video`.

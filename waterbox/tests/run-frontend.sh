@@ -107,6 +107,16 @@ else
 	report "engine" FAIL "straight $(ends f1 && echo same || echo "differs $(grep -m1 detail= "$work/f1.meta" 2>/dev/null)"); rerecord $(ends f2 && echo same || echo differs); carried $(ends f4 && echo same || echo differs); recorded $(ends f5 && echo same || echo differs); named $named; $(tail -1 "$work/p.new.log")"
 fi
 
+# a Turbo seek runs frames without drawing them and stores states on the way:
+# each must be the same bytes as a state stored after the same frames drawn
+# (the picture handed out is in no state)
+runp p turbo --check-turbo-states 100,200,300
+if [ $? -eq 0 ] && [ "$(grep -c ': the same' "$work/turbo.log")" = 3 ]; then
+	report "engine:turbo-states" PASS "states stored at frames 100, 200 and 300 of the route are the same bytes drawn or not"
+else
+	report "engine:turbo-states" FAIL "$(grep '^turbo-states ' "$work/turbo.log" | grep -v ': the same' | head -4 | tr '\n' ' ')(build/frontend/turbo.log)"
+fi
+
 # the package's own refusal reaches the frontend: a project with no pack
 mkdir -p "$work/nopack"
 "$crun" --new-project "$work/nopack/t.chimeraProject" "$pkg" --movie "$work/route.log" --settings "$settings" > "$work/nopack.new.log" 2>&1
